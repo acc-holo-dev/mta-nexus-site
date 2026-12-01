@@ -81,9 +81,12 @@ export const walletHeldQuerySchema = z
   })
   .strict();
 
+/**
+ * AUD-45: the seller release clock is server time only. The schema is strict, so a
+ * caller-supplied `nowIso` is rejected instead of silently ignored.
+ */
 export const walletHoldReleaseSchema = z
   .object({
-    nowIso: z.string().datetime().optional(),
     organizationId: organizationId.optional(),
   })
   .strict();

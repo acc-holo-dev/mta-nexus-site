@@ -1005,9 +1005,13 @@ export class WalletPaymentService {
     return this.holds.listHeldBySeller(sellerAccountId, limit);
   }
 
-  async releaseMaturedHolds(sellerAccountId: string, nowIso?: string): Promise<WalletSellerHold[]> {
+  /**
+   * AUD-45: no caller-supplied clock. Maturity is decided by server time inside the
+   * repository, so a seller cannot advance time to release holds that are not yet due.
+   */
+  async releaseMaturedHolds(sellerAccountId: string): Promise<WalletSellerHold[]> {
     assertSellerAccountId(sellerAccountId);
-    return this.holds.releaseMaturedForSeller({ sellerAccountId, nowIso });
+    return this.holds.releaseMaturedForSeller({ sellerAccountId });
   }
 
   /** Operator/admin batch: release matured holds across all seller accounts. */
