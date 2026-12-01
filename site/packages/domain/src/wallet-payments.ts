@@ -1010,6 +1010,21 @@ function assertLocalStubWebhookSignature(signature: string | undefined): void {
 }
 
 /**
+ * AUD-43: `stub-credit` mints a top-up credit with no payment provider and no cash
+ * register. It is a local/CI affordance only, so production rejects it outright
+ * instead of crediting balance.
+ */
+export function assertProductionStubCreditRejected(): void {
+  if (process.env.NODE_ENV === "production") {
+    throw new AppError(
+      "Stub top-up credit is not available in production",
+      403,
+      "STUB_TOPUP_CREDIT_FORBIDDEN",
+    );
+  }
+}
+
+/**
  * Stub provider for local and CI, with no external network.
  * In production the constant signature is rejected, so this webhook cannot
  * credit a top-up or close a payout.

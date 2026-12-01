@@ -22,6 +22,7 @@ import {
 import {
   AppError,
   assertFxCurrencies,
+  assertProductionStubCreditRejected,
   assertSellerAccountId,
   buildStaffBalanceGrantPosting,
   buildVerifiedTopUpCreditPosting,
@@ -343,6 +344,9 @@ export class WalletPaymentService {
     kind: Extract<VerifiedProviderEvent["kind"], "topup_succeeded" | "topup_failed">;
     credited: boolean;
   }> {
+    // AUD-43: fail closed before any read or mutation, so in production the intent is
+    // never marked succeeded and no ledger credit is posted.
+    assertProductionStubCreditRejected();
     if (!isWalletEngineEnabled()) {
       throw new AppError("Wallet engine is disabled", 404, "WALLET_ENGINE_DISABLED");
     }
