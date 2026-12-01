@@ -41,8 +41,8 @@ vi.mock("../../src/lib/services/commerce/wallet-payment-service", () => ({
 
 import PurchaseDetailLoading from "../../src/app/workspace/purchases/[id]/loading";
 import Page from "../../src/app/workspace/purchases/[id]/page";
-import { getCommerceHistoryCopy } from "../../src/features/commerce/commerce-history-i18n";
 import { formatHistoryAmount } from "../../src/features/commerce/commerce-history-format";
+import { getCommerceHistoryCopy } from "../../src/features/commerce/commerce-history-i18n";
 import { getWalletCopy } from "../../src/features/commerce/wallet-i18n";
 import { getDictionary } from "../../src/lib/i18n";
 

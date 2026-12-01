@@ -23,9 +23,20 @@ vi.mock("../../src/lib/services/community/community-moderation-service", () => (
   communityModerationService: { page: mocks.page, detail: mocks.detail, command: mocks.command },
 }));
 vi.mock("../../src/lib/services/accounts/auth-service", () => ({
-  authService: { getSession: mocks.session },
+  authService: {
+    getSession: mocks.session,
+    confirmStaffActionPassword: async (input: { email: string; currentPassword: string }) => {
+      if (input.currentPassword !== "correct-horse") {
+        throw new AppError("Current password is incorrect", 401, "FRESH_AUTH_REQUIRED");
+      }
+      return { expectedPasswordHash: "hashed-password" };
+    },
+  },
 }));
-vi.mock("@nexus/security", () => ({ consumeRateLimit: mocks.rate }));
+vi.mock("@nexus/security", async (original) => ({
+  ...(await original()),
+  consumeRateLimit: mocks.rate,
+}));
 vi.mock("../../src/features/shell/request-client-ip", () => ({ getTrustedRequestIp: mocks.ip }));
 
 import { POST as command, GET as detail } from "../../src/app/api/admin/community/[id]/route";
@@ -109,11 +120,14 @@ const valid = {
   action: "archive",
   notes: "Причина решения",
   expectedUpdatedAt: "2026-10-11T00:00:00.000Z",
+  currentPassword: "correct-horse",
 };
+/** The plaintext password is stripped by the route and never reaches the service. */
+const { currentPassword: _pv, ...validCommand } = valid;
 it("saves a strict observed-version command under session identity", async () => {
   const response = await command(request("/api/admin/community/item", valid), context);
   expect(response.status).toBe(200);
-  expect(mocks.command).toHaveBeenCalledWith(actor, "item", valid, "token");
+  expect(mocks.command).toHaveBeenCalledWith(actor, "item", validCommand, "token");
   expect(mocks.rate).toHaveBeenCalledWith("moderationAction", "actor");
 });
 it.each([

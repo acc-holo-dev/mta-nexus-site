@@ -21,6 +21,9 @@ type ContentModerationControlsComponent = (props: {
 
 type ConfirmActionMock = Mock<(...args: unknown[]) => Promise<boolean>>;
 
+/** Plaintext typed into the current-password gate before a staff moderation action. */
+export const STAFF_PASSWORD = "Staff-password-123!";
+
 export const previous = "2026-10-11T00:00:00.000Z";
 
 export const ack = {
@@ -105,6 +108,13 @@ export function createCommunityModerationInteractionHelpers(
     if (!field) throw Error("Missing reason field");
     (field.props.onChange as (event: { target: { value: string } }) => void)({
       target: { value: "Reviewed reason" },
+    });
+    // FLOW-22/AUD-35: the staff action is gated on the current password, so a ready
+    // control surface must have one entered before any moderation button is clickable.
+    const password = render(workspace).find((node) => node.props.type === "password");
+    if (!password) throw Error("Missing current password field");
+    (password.props.onChange as (event: { target: { value: string } }) => void)({
+      target: { value: STAFF_PASSWORD },
     });
     const nodes = render(workspace);
     expect(button(nodes, "Publish").props.disabled).toBe(false);

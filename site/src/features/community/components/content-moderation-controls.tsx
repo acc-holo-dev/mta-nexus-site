@@ -1,5 +1,5 @@
 "use client";
-import { Button, ErrorState } from "@nexus/ui";
+import { Button, ErrorState, Input } from "@nexus/ui";
 import { Archive, LoaderCircle, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -41,6 +41,7 @@ export function ContentModerationControls({
   const { dictionary, locale } = useNexusLocale();
   const copy = dictionary.admin;
   const [notes, setNotes] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [pending, setPending] = useState<"publish" | "archive" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false),
@@ -60,6 +61,7 @@ export function ContentModerationControls({
   async function moderate(action: "publish" | "archive") {
     if (
       !hasNotes ||
+      currentPassword.length === 0 ||
       requestPending.current ||
       blocked ||
       (action === "publish" && (status === "published" || truncated)) ||
@@ -100,6 +102,7 @@ export function ContentModerationControls({
             action,
             notes: notes.trim(),
             expectedUpdatedAt,
+            currentPassword,
           }),
           signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
         },
@@ -111,14 +114,15 @@ export function ContentModerationControls({
           ? response.ok && confirmsModerationCommand(data, contentId, action, expectedUpdatedAt)
           : confirmsAdminAction(response.status, data, contentId, action))
       ) {
-        setBlocked(true);
-        setError(
-          workspace
-            ? moderationError(locale, response.ok ? "UNCONFIRMED" : data?.code)
-            : data?.code === "CONTENT_STATE_CHANGED"
-              ? moderationError(locale, "CONTENT_STATE_CHANGED")
-              : copy.contentFailed,
-        );
+        const rejected = !response.ok && data?.code === "FRESH_AUTH_REQUIRED";
+        // A rejected password is not an unknown outcome: keep the saved state and let the staff
+        // member re-enter the password instead of forcing a reload.
+        if (!rejected) setBlocked(true);
+        if (workspace) setError(moderationError(locale, response.ok ? "UNCONFIRMED" : data?.code));
+        else if (data?.code === "CONTENT_STATE_CHANGED")
+          setError(moderationError(locale, "CONTENT_STATE_CHANGED"));
+        else if (rejected) setError(moderationError(locale, "FRESH_AUTH_REQUIRED"));
+        else setError(copy.contentFailed);
         return;
       }
 
@@ -133,7 +137,10 @@ export function ContentModerationControls({
       }
     } finally {
       requestPending.current = false;
-      if (alive.current) setPending(null);
+      if (alive.current) {
+        setCurrentPassword("");
+        setPending(null);
+      }
     }
   }
 
@@ -153,10 +160,32 @@ export function ContentModerationControls({
         />
       </label>
 
+      <Input
+        id="content-moderation-password"
+        name="currentPassword"
+        type="password"
+        label={moderationCopy(locale).currentPassword}
+        hint={moderationCopy(locale).currentPasswordHelp}
+        autoComplete="current-password"
+        required
+        minLength={1}
+        maxLength={128}
+        value={currentPassword}
+        disabled={pending !== null || blocked}
+        onChange={(event) => setCurrentPassword(event.target.value)}
+      />
+
       <div className={typeFlexWrapGap2}>
         <Button
           type="button"
-          disabled={!hasNotes || pending !== null || blocked || status === "published" || truncated}
+          disabled={
+            !hasNotes ||
+            currentPassword.length === 0 ||
+            pending !== null ||
+            blocked ||
+            status === "published" ||
+            truncated
+          }
           onClick={() => void moderate("publish")}
           className={typeMinH11SuccessSoftEleven}
           variant="outline"
@@ -171,7 +200,13 @@ export function ContentModerationControls({
 
         <Button
           type="button"
-          disabled={!hasNotes || pending !== null || blocked || status === "archived"}
+          disabled={
+            !hasNotes ||
+            currentPassword.length === 0 ||
+            pending !== null ||
+            blocked ||
+            status === "archived"
+          }
           onClick={() => void moderate("archive")}
           className="min-h-11 gap-1.5 text-[11px]"
           variant="outline"

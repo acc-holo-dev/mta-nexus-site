@@ -6,6 +6,7 @@ import {
   productId,
   reason,
   response,
+  STAFF_PASSWORD,
   updatedAt,
 } from "../helpers/resource-moderation-controls-confirm-interaction-harness";
 
@@ -65,6 +66,7 @@ it("confirms resource suspend before posting the moderation action", async () =>
         action: "suspend",
         reason,
         expectedUpdatedAt: updatedAt,
+        currentPassword: STAFF_PASSWORD,
       }),
     }),
   );

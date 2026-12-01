@@ -85,6 +85,8 @@ const copy = {
     actionFailedDescription:
       "A failed moderation action is not a changed resource state. Reload before retrying.",
     resourceStatus: "Resource status",
+    currentPassword: "Current password",
+    currentPasswordHelp: "Confirm with your account password. A live session alone is not enough.",
     allowedAction: "Allowed action",
     noTransitionAllowed: "No moderation transition is allowed for the current status.",
     releaseDraftWarning:
@@ -121,6 +123,8 @@ const copy = {
       VALIDATION_ERROR: "Check the selected release and request details.",
       RATE_LIMIT_EXCEEDED: "Too many requests. Try again shortly.",
       RATE_LIMITED: "Too many requests. Try again shortly.",
+      FRESH_AUTH_REQUIRED:
+        "The current password was missing or incorrect. Enter it again to repeat the decision.",
       fallback: "The result could not be confirmed. Reload the current state before retrying.",
       actionErrorDescription:
         "The result may be unknown. Retry the same request or reload the current state.",
@@ -209,6 +213,8 @@ const copy = {
     actionFailedDescription:
       "Неуспешное действие модерации не меняет состояние ресурса. Обновите страницу перед повтором.",
     resourceStatus: "Статус ресурса",
+    currentPassword: "Текущий пароль",
+    currentPasswordHelp: "Подтвердите паролем аккаунта. Одной активной сессии недостаточно.",
     allowedAction: "Разрешённое действие",
     noTransitionAllowed: "Для текущего статуса нет разрешённого moderation-перехода.",
     releaseDraftWarning:
@@ -244,6 +250,8 @@ const copy = {
       VALIDATION_ERROR: "Проверьте выбранный выпуск и параметры запроса.",
       RATE_LIMIT_EXCEEDED: "Слишком много запросов. Попробуйте немного позже.",
       RATE_LIMITED: "Слишком много запросов. Попробуйте немного позже.",
+      FRESH_AUTH_REQUIRED:
+        "Текущий пароль не указан или указан неверно. Введите его снова, чтобы повторить решение.",
       fallback: "Результат не удалось подтвердить. Обновите состояние перед повтором.",
       actionErrorDescription:
         "Результат может быть неизвестен. Повторите тот же запрос или обновите текущее состояние.",
