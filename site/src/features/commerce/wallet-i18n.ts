@@ -161,6 +161,10 @@ const copy = {
     orgWithdrawalsEmpty: "No organization withdrawal intents for this currency yet.",
     withdrawSubmit: "Create withdrawal intent",
     withdrawSubmitting: "Creating withdrawal intent…",
+    withdrawCurrentPassword: "Current password",
+    withdrawCurrentPasswordNote:
+      "Required to create, cancel or stub settle a withdrawal. It is sent with this one request and never stored.",
+    withdrawCurrentPasswordRequired: "Enter your current password.",
     withdrawSuccess: "Withdrawal intent recorded (escrow hold).",
     withdrawFailed: "Withdrawal intent was not confirmed. Retry the same request.",
     withdrawUnavailable: "Wallet withdrawals are not available in this environment.",
@@ -412,6 +416,8 @@ const copy = {
       WALLET_INSUFFICIENT_FUNDS: "Available wallet balance is insufficient.",
       WALLET_WITHDRAW_DISABLED: "Wallet withdrawals are not available in this environment.",
       WALLET_WITHDRAW_INVALID: "Check amount, currency and provider for the withdrawal.",
+      FRESH_AUTH_REQUIRED:
+        "Your current password was not accepted. Enter it again to confirm this withdrawal.",
       WITHDRAWAL_IDEMPOTENCY_CONFLICT:
         "This withdrawal request was already used with different details.",
       WITHDRAWAL_INTENT_STATE: "This withdrawal cannot continue in its current state.",
@@ -585,6 +591,10 @@ const copy = {
     orgWithdrawalsEmpty: "По этой валюте пока нет намерений вывода организации.",
     withdrawSubmit: "Создать намерение вывода",
     withdrawSubmitting: "Создание намерения вывода…",
+    withdrawCurrentPassword: "Текущий пароль",
+    withdrawCurrentPasswordNote:
+      "Нужен, чтобы создать, отменить или завершить stub settle вывода. Передаётся только с этим запросом и не сохраняется.",
+    withdrawCurrentPasswordRequired: "Введите текущий пароль.",
     withdrawSuccess: "Намерение вывода записано (холд escrow).",
     withdrawFailed: "Намерение вывода не подтверждено. Повторите тот же запрос.",
     withdrawUnavailable: "Вывод с кошелька недоступен в этой среде.",
@@ -834,6 +844,7 @@ const copy = {
       WALLET_INSUFFICIENT_FUNDS: "Доступного баланса кошелька недостаточно.",
       WALLET_WITHDRAW_DISABLED: "Вывод с кошелька недоступен в этой среде.",
       WALLET_WITHDRAW_INVALID: "Проверьте сумму, валюту и провайдера для вывода.",
+      FRESH_AUTH_REQUIRED: "Текущий пароль не принят. Введите его снова, чтобы подтвердить вывод.",
       WITHDRAWAL_IDEMPOTENCY_CONFLICT: "Этот запрос вывода уже использован с другими данными.",
       WITHDRAWAL_INTENT_STATE: "Этот вывод нельзя продолжить в текущем состоянии.",
       WITHDRAWAL_NOT_FOUND: "Намерение вывода не найдено.",
