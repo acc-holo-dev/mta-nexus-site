@@ -245,6 +245,9 @@ export const walletFxRateSchema = z
     path: ["quoteCurrency"],
   });
 
+/** AUD-41: withdrawal is a fresh-auth action; the plaintext proof stays in the HTTP layer. */
+const withdrawalCurrentPassword = z.string().min(1, "Current password is required").max(128);
+
 export const walletWithdrawalCreateSchema = z
   .object({
     amount: z.number().int().positive().max(2_147_483_647),
@@ -252,6 +255,7 @@ export const walletWithdrawalCreateSchema = z
     providerId,
     idempotencyKey,
     organizationId: organizationId.optional(),
+    currentPassword: withdrawalCurrentPassword,
   })
   .strict();
 
@@ -266,6 +270,7 @@ export const walletWithdrawalQuerySchema = z
 export const walletWithdrawalCancelSchema = z
   .object({
     organizationId: organizationId.optional(),
+    currentPassword: withdrawalCurrentPassword,
   })
   .strict();
 
@@ -273,5 +278,6 @@ export const walletWithdrawalStubSettleSchema = z
   .object({
     outcome: z.enum(["succeeded", "failed"]),
     organizationId: organizationId.optional(),
+    currentPassword: withdrawalCurrentPassword,
   })
   .strict();

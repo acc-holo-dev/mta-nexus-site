@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@nexus/domain";
+import { AppError, ForbiddenError } from "@nexus/domain";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -14,10 +14,20 @@ const state = vi.hoisted(() => ({
   startWithdrawal: vi.fn(),
   listRecentWithdrawals: vi.fn(),
   resolveSellerAccountId: vi.fn(),
+  passwordChecks: [] as string[],
 }));
 
 vi.mock("../../src/lib/services/accounts/auth-service", () => ({
-  authService: { getSession: async () => state.user },
+  authService: {
+    getSession: async () => state.user,
+    confirmStaffActionPassword: async (input: { currentPassword: string }) => {
+      state.passwordChecks.push(input.currentPassword);
+      if (input.currentPassword !== "correct-horse") {
+        throw new AppError("Current password is incorrect", 401, "FRESH_AUTH_REQUIRED");
+      }
+      return { expectedPasswordHash: "hashed-password" };
+    },
+  },
 }));
 
 vi.mock("../../src/lib/services/commerce/wallet-payment-service", () => ({
@@ -30,17 +40,22 @@ vi.mock("../../src/lib/services/commerce/wallet-payment-service", () => ({
   },
 }));
 
-vi.mock("@nexus/security", () => ({
-  consumeRateLimit: async () => ({ success: state.allowed }),
-  getClientIp: () => "127.0.0.1",
-}));
+vi.mock("@nexus/security", async () => {
+  const actual = await vi.importActual<typeof import("@nexus/security")>("@nexus/security");
+  return {
+    ...actual,
+    consumeRateLimit: async () => ({ success: state.allowed }),
+    getClientIp: () => "127.0.0.1",
+  };
+});
 
 import {
   GET as listWithdrawals,
   POST as withdrawals,
 } from "../../src/app/api/wallet/withdrawals/route";
 
-function request(body: unknown) {
+/** AUD-41: every mutation body carries the plaintext proof unless a test omits it. */
+function request(body: Record<string, unknown>) {
   return new NextRequest("https://nexus.test/api/wallet/withdrawals", {
     method: "POST",
     headers: {
@@ -49,7 +64,7 @@ function request(body: unknown) {
       cookie: "nexus_session=wallet-token",
       "x-nexus-actor-id": "usr_wallet",
     },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ currentPassword: "correct-horse", ...body }),
   });
 }
 

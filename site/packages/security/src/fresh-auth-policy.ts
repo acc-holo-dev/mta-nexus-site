@@ -71,6 +71,17 @@ export const CRITICAL_STAFF_ADMIN_ACTIONS = [
   { targetType: "build", action: "restore" },
   { targetType: "content", action: "publish" },
   { targetType: "content", action: "archive" },
+  // AUD-35: neighbouring staff routes that previously trusted session/role alone.
+  // "community" names the community-post moderation surface reached through
+  // `/api/admin/community/[id]`; its decisions are publish/archive like content.
+  { targetType: "community", action: "publish" },
+  { targetType: "community", action: "archive" },
+  { targetType: "resource", action: "suspend" },
+  { targetType: "resource", action: "restore" },
+  // Reports expose `remove_comment`/`review`; both mutate report state and must
+  // carry the same password proof as resolve/dismiss.
+  { targetType: "report", action: "remove_comment" },
+  { targetType: "report", action: "review" },
 ] as const;
 
 export type CriticalStaffAdminAction = (typeof CRITICAL_STAFF_ADMIN_ACTIONS)[number];

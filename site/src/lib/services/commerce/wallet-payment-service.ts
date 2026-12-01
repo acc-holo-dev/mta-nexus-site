@@ -170,6 +170,7 @@ export class WalletPaymentService {
     providerId: PaymentProviderId;
     idempotencyKey: string;
     nowIso?: string;
+    expectedPasswordHash?: string;
   }): Promise<{ intent: WithdrawalIntent }> {
     if (!isWalletWithdrawEnabled()) {
       throw new AppError("Wallet withdrawals are disabled", 404, "WALLET_WITHDRAW_DISABLED");
@@ -220,6 +221,7 @@ export class WalletPaymentService {
       intent: awaiting,
       holdLedgerBatchId: `wwd_hold_${awaiting.id}`,
       holdEntries,
+      expectedPasswordHash: input.expectedPasswordHash,
     });
     return { intent: stored };
   }
@@ -256,6 +258,7 @@ export class WalletPaymentService {
   async cancelWithdrawal(input: {
     intentId: string;
     accountId: string;
+    expectedPasswordHash?: string;
   }): Promise<{ intent: WithdrawalIntent }> {
     if (!isWalletWithdrawEnabled()) {
       throw new AppError("Wallet withdrawals are disabled", 404, "WALLET_WITHDRAW_DISABLED");
@@ -280,6 +283,7 @@ export class WalletPaymentService {
       accountId: input.accountId,
       settleLedgerBatchId: `wwd_cancel_${stored.id}`,
       entries,
+      expectedPasswordHash: input.expectedPasswordHash,
     });
     return { intent: result.intent };
   }
@@ -292,6 +296,7 @@ export class WalletPaymentService {
     intentId: string;
     accountId: string;
     outcome: "succeeded" | "failed";
+    expectedPasswordHash?: string;
   }): Promise<{
     intent: WithdrawalIntent;
     kind: Extract<VerifiedProviderEvent["kind"], "payout_succeeded" | "payout_failed">;
