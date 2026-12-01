@@ -14,8 +14,8 @@ import {
 } from "@nexus/domain";
 import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
 import { db } from "../client";
-import { ledgerEntries, walletWithdrawalIntents } from "../schema";
-import { postLedgerBatchInTransaction } from "./ledger-posting";
+import { ledgerEntries, users, walletWithdrawalIntents } from "../schema";
+import { lockLedgerAccountInTransaction, postLedgerBatchInTransaction } from "./ledger-posting";
 
 type WithdrawalRow = typeof walletWithdrawalIntents.$inferSelect;
 
@@ -32,6 +32,31 @@ function toIntent(row: WithdrawalRow): WithdrawalIntent {
     escrowAccountId: row.escrowAccountId,
     createdAt: row.createdAt.toISOString(),
   };
+}
+
+/**
+ * AUD-41: recheck the fresh-auth password hash inside the withdrawal transaction.
+ *
+ * The route compares the submitted password before calling the service, but that
+ * check happens outside the transaction. A password change racing between the
+ * route's check and the write would leave the write authorized by a stale password,
+ * so the accepted hash is compared against the committed row here, under the lock.
+ */
+async function assertWithdrawalPasswordHash(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  accountId: string,
+  expectedPasswordHash: string | undefined,
+): Promise<void> {
+  if (expectedPasswordHash === undefined) return;
+  const [actor] = await tx
+    .select({ passwordHash: users.passwordHash })
+    .from(users)
+    .where(eq(users.id, accountId))
+    .limit(1)
+    .for("share");
+  if (!actor?.passwordHash || actor.passwordHash !== expectedPasswordHash) {
+    throw new AppError("Current password is incorrect", 401, "FRESH_AUTH_REQUIRED");
+  }
 }
 
 async function balanceInTransaction(
@@ -103,6 +128,7 @@ export class WalletWithdrawalRepository {
     intent: WithdrawalIntent;
     holdLedgerBatchId: string;
     holdEntries: LedgerPosting[];
+    expectedPasswordHash?: string;
   }): Promise<WithdrawalIntent> {
     const { intent } = input;
     assertWalletAccountId(intent.accountId);
@@ -122,6 +148,11 @@ export class WalletWithdrawalRepository {
         await tx.execute(
           sql`select pg_advisory_xact_lock(hashtext(${`wallet-withdraw:${intent.id}`}))`,
         );
+        // AUD-01: lock the account+currency before reading the balance. Reading first
+        // lets two concurrent debits of the same account both observe the pre-debit
+        // balance and both pass the sufficiency check, overdrawing the account.
+        await lockLedgerAccountInTransaction(tx, intent.accountId, intent.currency);
+        await assertWithdrawalPasswordHash(tx, intent.accountId, input.expectedPasswordHash);
         const available = await balanceInTransaction(tx, intent.accountId, intent.currency);
         if (available < intent.amount) {
           throw new AppError(
@@ -382,11 +413,13 @@ export class WalletWithdrawalRepository {
     accountId: string;
     settleLedgerBatchId: string;
     entries: LedgerPosting[];
+    expectedPasswordHash?: string;
   }): Promise<{ intent: WithdrawalIntent; entries: LedgerEntry[] | null }> {
     return db.transaction(async (tx) => {
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtext(${`wallet-withdraw:${input.intentId}`}))`,
       );
+      await assertWithdrawalPasswordHash(tx, input.accountId, input.expectedPasswordHash);
       const [current] = await tx
         .select()
         .from(walletWithdrawalIntents)
