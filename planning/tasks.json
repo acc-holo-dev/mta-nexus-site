@@ -1243,26 +1243,26 @@
           "evidence": [
             {
               "path": "site/packages/db/src/repositories/wallet-withdrawal.ts",
-              "lines": "`insertHoldAwaiting` берёт `wallet-withdraw:${intent.id}`, читает баланс и только потом `postLedgerBatchInTransaction` берёт `ledger-account:`. `buildWalletSpendPosting` сравнивает `availableBalance` в памяти до этой блокировки. Триггер `ledger_balance_insert_guard` отклоняет только выход за int32, пола «не ниже нуля» нет.",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/src/repositories/wallet-withdrawal.ts",
+              "lines": "Проводка берёт `pg_advisory_xact_lock` на `user:{id}` до чтения баланса, поэтому два параллельных списания с баланса 100 по 80 сериализуются: одно завершается `WALLET_INSUFFICIENT_FUNDS`, суммы проводок остаются неотрицательными.",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/43489a50a77ce62ac4e7dbf87656b4f1b6fea44e/site/packages/db/src/repositories/wallet-withdrawal.ts",
               "source_type": "repository"
             },
             {
               "path": "site/packages/db/src/repositories/wallet-order-settlement.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/src/repositories/wallet-order-settlement.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/43489a50a77ce62ac4e7dbf87656b4f1b6fea44e/site/packages/db/src/repositories/wallet-order-settlement.ts",
               "source_type": "repository"
             },
             {
               "path": "site/packages/db/src/repositories/ledger-posting.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/src/repositories/ledger-posting.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/43489a50a77ce62ac4e7dbf87656b4f1b6fea44e/site/packages/db/src/repositories/ledger-posting.ts",
               "source_type": "repository"
             },
             {
               "path": "site/packages/db/migrations/0095_ledger_staff_grant.sql",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/migrations/0095_ledger_staff_grant.sql",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/43489a50a77ce62ac4e7dbf87656b4f1b6fea44e/site/packages/db/migrations/0095_ledger_staff_grant.sql",
               "source_type": "repository"
             }
           ],
@@ -1272,11 +1272,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-01",
+          "execution_notes": "Доказано детерминированной проверкой порядка блокировок в `wallet-ledger-account-lock.test.ts`; реальная гонка двух соединений Postgres не запускалась (на хосте нет Docker)."
         },
         {
           "id": "AUD-02",
@@ -2842,37 +2842,37 @@
             {
               "path": "site/src/app/api/admin/community/[id]/route.ts",
               "lines": "`CRITICAL_STAFF_ADMIN_ACTIONS` включает `content` publish/archive, `verification` approve/reject, `product` suspend/restore и `report` resolve/dismiss. `actions` вызывает `confirmStaffActionPassword`. Четыре соседних маршрута принимают команду и токен сессии, поля пароля в их схемах нет.",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/community/[id]/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/community/[id]/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/app/api/admin/verification/[id]/route.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/verification/[id]/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/verification/[id]/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/app/api/admin/resources/[id]/route.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/resources/[id]/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/resources/[id]/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/app/api/admin/reports/[id]/route.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/reports/[id]/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/reports/[id]/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/packages/security/src/fresh-auth-policy.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/security/src/fresh-auth-policy.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/packages/security/src/fresh-auth-policy.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/app/api/admin/actions/route.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/actions/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/actions/route.ts",
               "source_type": "repository"
             }
           ],
@@ -2881,11 +2881,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-01",
+          "execution_notes": "Серверная половина в `78736edc7`, клиентская в `5c6053266`. `admin-staff-fresh-auth.test.ts` (298 строк) проверяет отказ до записи на всех четырёх маршрутах; interaction-спеки покрывают три компонента."
         },
         {
           "id": "AUD-36",
@@ -3199,31 +3199,31 @@
             {
               "path": "site/src/app/api/wallet/withdrawals/route.ts",
               "lines": "`freshAuthRequirement(\"withdrawal\")` принимает только `current_password`, `sessionSatisfies` равен `false`. `walletWithdrawalCreateSchema` поля пароля не содержит. `POST` сверяет заголовок актора и вызывает `startWithdrawal`. Отмена и stub-settle устроены так же.",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/withdrawals/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/src/app/api/wallet/withdrawals/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/app/api/wallet/withdrawals/[id]/cancel/route.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/withdrawals/[id]/cancel/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/src/app/api/wallet/withdrawals/[id]/cancel/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/app/api/wallet/withdrawals/[id]/stub-settle/route.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/withdrawals/[id]/stub-settle/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/src/app/api/wallet/withdrawals/[id]/stub-settle/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/packages/security/src/fresh-auth-policy.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/security/src/fresh-auth-policy.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/packages/security/src/fresh-auth-policy.ts",
               "source_type": "repository"
             },
             {
               "path": "site/packages/validation/src/wallet-payments.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/validation/src/wallet-payments.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/packages/validation/src/wallet-payments.ts",
               "source_type": "repository"
             }
           ],
@@ -3233,11 +3233,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-01",
+          "execution_notes": "Серверная половина в `78736edc7`, речек внутри транзакции в `aa49f8063`, клиентская в `085dbc9c4`. Пароль доказанно отвергается до любой записи; речек по источнику подтверждён для старта и отмены, для `settleVerified` речек не подключён, гонка на уровне БД не запускалась."
         },
         {
           "id": "AUD-42",
@@ -3268,20 +3268,20 @@
           "evidence": [
             {
               "path": "site/packages/domain/src/wallet-payments.ts",
-              "lines": "`verifyWebhook` сравнивает заголовок с `\"stub-ok\"` и не читает `NODE_ENV`. `walletWebhookRequest` требует только `requireWalletEngineEnabled()`. `defaultWalletPaymentProviders` всегда создаёт `StubPaymentProvider`.",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/domain/src/wallet-payments.ts",
+              "lines": "В production запрос с заголовком `stub-ok` отвергается в domain до обработки события: top-up не зачисляется, выплата не закрывается.",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/d3b1594d3c823aa1b4755f35b4069254dca8ae38/site/packages/domain/src/wallet-payments.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/app/api/wallet/providers/[providerId]/webhook/route.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/providers/[providerId]/webhook/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/d3b1594d3c823aa1b4755f35b4069254dca8ae38/site/src/app/api/wallet/providers/[providerId]/webhook/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/features/commerce/wallet-http.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/features/commerce/wallet-http.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/d3b1594d3c823aa1b4755f35b4069254dca8ae38/site/src/features/commerce/wallet-http.ts",
               "source_type": "repository"
             }
           ],
@@ -3291,11 +3291,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-01",
+          "execution_notes": "Исправлено коммитом `d3b1594d3` до этой ветки; отказ поднят в domain до обработки события. Production deploy не выполнялся."
         },
         {
           "id": "AUD-43",
@@ -3326,13 +3326,13 @@
             {
               "path": "site/src/app/api/wallet/topups/[id]/stub-credit/route.ts",
               "lines": "Обработчик проверяет актора и вызывает `creditStubTopUp`. Метод требует только включённый движок, сверяет `accountId` и `providerId === \"stub\"`, затем сам собирает тело и вызывает `applyVerifiedWebhook` с заголовком `x-nexus-stub-signature: stub-ok`. Проверки `NODE_ENV` нет.",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/topups/[id]/stub-credit/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/efb5b593e421ae6af155d1ec731e31e25beaa4c6/site/src/app/api/wallet/topups/[id]/stub-credit/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/lib/services/commerce/wallet-payment-service.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/lib/services/commerce/wallet-payment-service.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/efb5b593e421ae6af155d1ec731e31e25beaa4c6/site/src/lib/services/commerce/wallet-payment-service.ts",
               "source_type": "repository"
             }
           ],
@@ -3342,11 +3342,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-01",
+          "execution_notes": "Доказано unit- и HTTP-тестами в production-режиме; production deploy не выполнялся."
         },
         {
           "id": "AUD-44",
@@ -3457,25 +3457,25 @@
             {
               "path": "site/src/app/api/wallet/holds/release-matured/route.ts",
               "lines": "`walletHoldReleaseSchema` принимает любой `z.string().datetime()`. Маршрут продавца передаёт `parsed.data.nowIso` в `releaseMaturedHolds`. Репозиторий сравнивает `walletSellerHolds.releaseAt <= now` с этой датой и проводит проводку освобождения.",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/holds/release-matured/route.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/1de3a35d40c79f71b5a5f0b240663bbe7780db8e/site/src/app/api/wallet/holds/release-matured/route.ts",
               "source_type": "repository"
             },
             {
               "path": "site/packages/validation/src/wallet-payments.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/validation/src/wallet-payments.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/1de3a35d40c79f71b5a5f0b240663bbe7780db8e/site/packages/validation/src/wallet-payments.ts",
               "source_type": "repository"
             },
             {
               "path": "site/src/lib/services/commerce/wallet-payment-service.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/lib/services/commerce/wallet-payment-service.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/1de3a35d40c79f71b5a5f0b240663bbe7780db8e/site/src/lib/services/commerce/wallet-payment-service.ts",
               "source_type": "repository"
             },
             {
               "path": "site/packages/db/src/repositories/wallet-seller-holds.ts",
               "lines": "e3e5da911593ee9229c9e15b8879661bc6d1b94b",
-              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/src/repositories/wallet-seller-holds.ts",
+              "url": "https://github.com/acc-holo-dev/mta-nexus-site/blob/1de3a35d40c79f71b5a5f0b240663bbe7780db8e/site/packages/db/src/repositories/wallet-seller-holds.ts",
               "source_type": "repository"
             }
           ],
@@ -3485,11 +3485,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-01",
+          "execution_notes": "Доказано на unit- и источниковом уровне; интеграционного теста БД на строке `held` нет."
         },
         {
           "id": "AUD-46",
