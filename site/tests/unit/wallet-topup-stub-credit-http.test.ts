@@ -125,4 +125,32 @@ describe("wallet top-up stub credit HTTP", () => {
       outcome: "failed",
     });
   });
+
+  it("refuses the stub credit in production and never reaches the service", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const response = await stubCredit(request("pay_stub_prod_1", { outcome: "succeeded" }), {
+      params: Promise.resolve({ id: "pay_stub_prod_1" }),
+    });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      code: "STUB_TOPUP_CREDIT_FORBIDDEN",
+    });
+    // AUD-43: the acceptance half that matters — production does not credit balance
+    // and does not mark the intent succeeded, because the service is never called.
+    expect(state.creditStubTopUp).not.toHaveBeenCalled();
+  });
+
+  it("refuses the production stub credit even when the engine is on", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    state.engine = true;
+    const response = await stubCredit(
+      request("pay_stub_prod_2", { outcome: "failed", organizationId: "org_sellers" }),
+      { params: Promise.resolve({ id: "pay_stub_prod_2" }) },
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ code: "STUB_TOPUP_CREDIT_FORBIDDEN" });
+    expect(state.creditStubTopUp).not.toHaveBeenCalled();
+  });
 });

@@ -1,4 +1,5 @@
 import { AppError } from "@nexus/domain";
+import { freshAuthProofAccepted, freshAuthRequirement } from "@nexus/security";
 import { walletWithdrawalCreateSchema, walletWithdrawalQuerySchema } from "@nexus/validation";
 import type { NextRequest } from "next/server";
 import {
@@ -7,7 +8,29 @@ import {
 } from "../../../../features/commerce/wallet-http";
 import { readBoundedJson } from "../../../../lib/http/bounded-json";
 import { withBrowserMutation } from "../../../../lib/http/browser-route-adapter";
+import { authService } from "../../../../lib/services/accounts/auth-service";
 import { isWalletWithdrawEnabled } from "../../../../lib/services/commerce/wallet-payment-service";
+
+/**
+ * AUD-41: session ownership never proves intent for a money-moving withdrawal. The proof
+ * requirement is asserted before any account lookup or service call so a missing password can
+ * never reach a database or provider write.
+ */
+async function requireWithdrawalPassword(
+  actor: { email: string },
+  currentPassword: string,
+): Promise<string> {
+  const requirement = freshAuthRequirement("withdrawal");
+  if (!requirement.acceptedProofs.includes("current_password"))
+    throw new AppError("Current password is required", 401, "FRESH_AUTH_REQUIRED");
+  if (!freshAuthProofAccepted("withdrawal", "current_password"))
+    throw new AppError("Current password is required", 401, "FRESH_AUTH_REQUIRED");
+  const proof = await authService.confirmStaffActionPassword({
+    email: actor.email,
+    currentPassword,
+  });
+  return proof.expectedPasswordHash;
+}
 
 /**
  * List recent withdrawal intents for personal or organization wallets.
@@ -70,16 +93,19 @@ export const POST = withBrowserMutation(function POST(request: NextRequest) {
     if (!parsed.success) {
       throw new AppError("Invalid wallet withdrawal", 400, "WALLET_WITHDRAW_INVALID");
     }
+    const { currentPassword, ...body } = parsed.data;
+    const expectedPasswordHash = await requireWithdrawalPassword(actor, currentPassword);
     const accountId = await walletPaymentService.resolveSellerAccountId(
       actor,
       parsed.data.organizationId,
     );
     const { intent } = await walletPaymentService.startWithdrawal({
       accountId,
-      amount: parsed.data.amount,
-      currency: parsed.data.currency,
-      providerId: parsed.data.providerId,
-      idempotencyKey: parsed.data.idempotencyKey,
+      amount: body.amount,
+      currency: body.currency,
+      providerId: body.providerId,
+      idempotencyKey: body.idempotencyKey,
+      expectedPasswordHash,
     });
     return {
       accountId,

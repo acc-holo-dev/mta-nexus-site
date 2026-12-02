@@ -19,7 +19,15 @@ const state = vi.hoisted(() => ({
   rate: vi.fn(),
 }));
 vi.mock("../../src/lib/services/accounts/auth-service", () => ({
-  authService: { getSession: async () => state.user },
+  authService: {
+    getSession: async () => state.user,
+    confirmStaffActionPassword: async (input: { email: string; currentPassword: string }) => {
+      if (input.currentPassword !== "correct-horse") {
+        throw new AppError("Current password is incorrect", 401, "FRESH_AUTH_REQUIRED");
+      }
+      return { expectedPasswordHash: "hashed-password" };
+    },
+  },
 }));
 vi.mock("@nexus/db", () => ({
   resourceLibrarySelectionsRepository: {
@@ -34,7 +42,8 @@ vi.mock("@nexus/db", () => ({
     publisherHistory: state.publisher,
   },
 }));
-vi.mock("@nexus/security", () => ({
+vi.mock("@nexus/security", async (original) => ({
+  ...(await original()),
   generateId: () => "aud_a",
   consumeRateLimit: async (...args: unknown[]) => {
     state.rate(...args);
@@ -57,7 +66,10 @@ const decision = {
   action: "release",
   expectedUpdatedAt: "2026-10-10T12:00:00.000Z",
   reason: "Reviewed evidence",
+  currentPassword: "correct-horse",
 };
+/** The plaintext password is stripped by the route and never reaches the service. */
+const { currentPassword: _pr, ...resourceCommand } = decision;
 function get(path: string) {
   return new NextRequest(`https://nexus.test${path}`);
 }
@@ -181,7 +193,7 @@ it("routes moderator commands through the repository's live authority check", as
   expect(state.staffCommand).toHaveBeenCalledWith({
     actorId: "usr_a",
     productId: "prd_a",
-    command: decision,
+    command: resourceCommand,
     auditId: "aud_a",
     currentToken: "staff-token",
   });

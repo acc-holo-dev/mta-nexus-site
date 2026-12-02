@@ -1,4 +1,4 @@
-import { AppError } from "@nexus/domain";
+import { AppError, assertProductionStubCreditRejected } from "@nexus/domain";
 import { walletTopUpStubCreditSchema } from "@nexus/validation";
 import type { NextRequest } from "next/server";
 import {
@@ -11,12 +11,14 @@ import { withBrowserMutation } from "../../../../../../lib/http/browser-route-ad
 /**
  * Apply a stub-only verified top-up outcome for an awaiting intent.
  * Dark unless NEXUS_WALLET_ENGINE=1. Live PSP adapters stay off.
+ * AUD-43: production rejects this route before touching the intent or the ledger.
  */
 export const POST = withBrowserMutation(function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   return walletSessionRequest(request, true, async (actor) => {
+    assertProductionStubCreditRejected();
     const expected = request.headers.get("x-nexus-actor-id");
     if (!expected) throw new AppError("Actor precondition required", 428, "ACTOR_ID_REQUIRED");
     if (expected !== actor.id) throw new AppError("Actor changed", 409, "ACTOR_CHANGED");

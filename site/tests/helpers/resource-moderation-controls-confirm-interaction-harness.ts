@@ -55,16 +55,20 @@ export function mockReactHooks(harness: ResourceModerationControlsConfirmHarness
   });
 }
 
+/** Plaintext typed into the current-password gate before a staff moderation action. */
+export const STAFF_PASSWORD = "Staff-password-123!";
+
 function seedControls(
   harness: ResourceModerationControlsConfirmHarness,
   status: "published" | "suspended",
 ) {
-  // lock, observedStatus, observedRevision, reason, busy, saved, error
+  // lock, observedStatus, observedRevision, reason, currentPassword, busy, saved, error
   harness.slots = [
     { current: false },
     { current: status },
     { current: updatedAt },
     reason,
+    STAFF_PASSWORD,
     false,
     false,
     "",

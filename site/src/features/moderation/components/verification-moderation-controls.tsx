@@ -1,11 +1,11 @@
 "use client";
 
-import { Button, ErrorState } from "@nexus/ui";
+import { Button, ErrorState, Input } from "@nexus/ui";
 import { BadgeCheck, LoaderCircle, XCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { platformRequest } from "../../community/user-platform-client";
+import { PlatformRequestError, platformRequest } from "../../community/user-platform-client";
 import { getUserPlatformCopy } from "../../community/user-platform-copy";
 import { confirmAction } from "../../shell/confirm-action";
 import { linkGhostAccentSm } from "../../shell/link-shell";
@@ -50,6 +50,7 @@ export function VerificationModerationControls({
       : fallback;
   }
   const [notes, setNotes] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [pending, setPending] = useState<"approve" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -69,7 +70,7 @@ export function VerificationModerationControls({
 
   async function decide(action: "approve" | "reject") {
     const payload = buildVerificationDecisionPayload(requestId, action, notes);
-    if (!payload || guard.current || blocked) return;
+    if (!payload || currentPassword.length === 0 || guard.current || blocked) return;
 
     const labels = verificationCopy(locale);
     if (
@@ -87,7 +88,6 @@ export function VerificationModerationControls({
       return;
 
     guard.current = true;
-    setBlocked(true);
     controller.current = new AbortController();
     setPending(action);
     setError(null);
@@ -101,6 +101,7 @@ export function VerificationModerationControls({
           decision,
           reviewNotes: payload.notes,
           ...(applicationRevision ? { expectedApplicationRevision: applicationRevision } : {}),
+          currentPassword,
         },
         controller.current.signal,
         verificationDecisionError,
@@ -114,10 +115,16 @@ export function VerificationModerationControls({
       router.refresh();
     } catch (caught) {
       if (!alive.current) return;
+      // A rejected password is a known outcome: allow re-entry instead of forcing a reload.
+      if (!(caught instanceof PlatformRequestError && caught.code === "FRESH_AUTH_REQUIRED"))
+        setBlocked(true);
       setError(safeMessage(caught, verificationCopy(locale).decisionUnavailable));
     } finally {
       guard.current = false;
-      if (alive.current) setPending(null);
+      if (alive.current) {
+        setCurrentPassword("");
+        setPending(null);
+      }
     }
   }
 
@@ -137,10 +144,25 @@ export function VerificationModerationControls({
         />
       </label>
 
+      <Input
+        id="verification-moderation-password"
+        name="currentPassword"
+        type="password"
+        label={verificationCopy(locale).currentPassword}
+        hint={verificationCopy(locale).currentPasswordHelp}
+        autoComplete="current-password"
+        required
+        minLength={1}
+        maxLength={128}
+        value={currentPassword}
+        disabled={pending !== null || blocked}
+        onChange={(event) => setCurrentPassword(event.target.value)}
+      />
+
       <div className={typeFlexWrapGap2}>
         <Button
           type="button"
-          disabled={!hasNotes || pending !== null || blocked}
+          disabled={!hasNotes || currentPassword.length === 0 || pending !== null || blocked}
           onClick={() => void decide("approve")}
           className="min-h-11 gap-1.5 border-[color:var(--nexus-success)]/25 bg-success-soft text-[11px] text-success"
           variant="outline"
@@ -155,7 +177,7 @@ export function VerificationModerationControls({
 
         <Button
           type="button"
-          disabled={!hasNotes || pending !== null || blocked}
+          disabled={!hasNotes || currentPassword.length === 0 || pending !== null || blocked}
           onClick={() => void decide("reject")}
           className="min-h-11 gap-1.5 border-[color:var(--nexus-danger)]/25 bg-danger-soft text-[11px] text-danger"
           variant="outline"

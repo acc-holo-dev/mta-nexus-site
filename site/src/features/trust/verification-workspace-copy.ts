@@ -96,6 +96,10 @@ const en = {
   decisionFailedDescription:
     "A failed decision is not an approved or rejected application. Reload the queue before retrying.",
   stateChanged: "This application has already changed. Reload the moderation queue.",
+  currentPassword: "Current password",
+  currentPasswordHelp: "Confirm with your account password. A live session alone is not enough.",
+  freshAuthRequired:
+    "The current password was missing or incorrect. Enter it again to repeat the decision.",
 };
 const ru: Record<keyof typeof en, string> = {
   title: "Центр верификации",
@@ -193,6 +197,10 @@ const ru: Record<keyof typeof en, string> = {
   decisionFailedDescription:
     "Неуспешное решение не одобряет и не отклоняет заявку. Обновите очередь перед повтором.",
   stateChanged: "Состояние заявки уже изменилось. Перезагрузите очередь модерации.",
+  currentPassword: "Текущий пароль",
+  currentPasswordHelp: "Подтвердите паролем аккаунта. Одной активной сессии недостаточно.",
+  freshAuthRequired:
+    "Текущий пароль не указан или указан неверно. Введите его снова, чтобы повторить решение.",
 };
 export const verificationCopy = (locale: Locale) => (locale === "ru" ? ru : en);
 export function verificationError(locale: Locale, code: unknown) {
@@ -212,6 +220,7 @@ export function verificationError(locale: Locale, code: unknown) {
   if (code === "VERIFICATION_STATE_CHANGED") return copy.stateChanged;
   if (code === "VERIFICATION_APPLICATION_CHANGED") return copy.stateChanged;
   if (code === "CONFLICT") return copy.changed;
+  if (code === "FRESH_AUTH_REQUIRED") return copy.freshAuthRequired;
   if (code === "UNAUTHORIZED" || code === "ACTOR_ID_REQUIRED") return copy.signIn;
   if (code === "ACTOR_CHANGED") return copy.changed;
   if (code === "FORBIDDEN") return copy.authorityChanged;

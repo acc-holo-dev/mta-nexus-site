@@ -5,7 +5,7 @@ import {
   resourceModerationTarget,
   unavailableBuildSupportHref,
 } from "@nexus/domain";
-import { Button, ErrorState } from "@nexus/ui";
+import { Button, ErrorState, Input } from "@nexus/ui";
 import { resourceModerationCommandSchema } from "@nexus/validation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,7 +14,9 @@ import { privateApiRequest } from "../../../lib/http/private-api-request";
 import { confirmedResourceModeration } from "../../library/resource-release-control-confirmation";
 import {
   getResourceReleaseControlCopy,
+  resourceBuildStatusLabel,
   resourceReleaseControlError,
+  resourceStatusLabel,
 } from "../../library/resource-release-control-i18n";
 import { confirmAction } from "../../shell/confirm-action";
 import { useNexusLocale } from "../../shell/locale";
@@ -51,6 +53,7 @@ export function ResourceModerationControls({
   const action = release ? "release" : "suspend";
   const target = resourceModerationTarget(status, action);
   const [reason, setReason] = useState(""),
+    [currentPassword, setCurrentPassword] = useState(""),
     [busy, setBusy] = useState(false),
     [saved, setSaved] = useState(false),
     [error, setError] = useState("");
@@ -70,6 +73,7 @@ export function ResourceModerationControls({
   async function send(event: FormEvent) {
     event.preventDefault();
     if (lock.current || saved) return;
+    if (currentPassword.length === 0) return;
     if (
       observedStatus.current !== product.status ||
       observedRevision.current !== product.updatedAt
@@ -110,7 +114,7 @@ export function ResourceModerationControls({
     try {
       const response = await fetch(
         `/api/admin/resources/${encodeURIComponent(product.id)}`,
-        privateApiRequest({ method: "POST", json: parsed.data }),
+        privateApiRequest({ method: "POST", json: { ...parsed.data, currentPassword } }),
       );
       const value = await response.json().catch(() => null);
       if (!response.ok || !confirmedResourceModeration(value, product.id, parsed.data)) {
@@ -125,6 +129,7 @@ export function ResourceModerationControls({
     } finally {
       lock.current = false;
       setBusy(false);
+      setCurrentPassword("");
     }
   }
 
@@ -150,7 +155,7 @@ export function ResourceModerationControls({
       <dl className={typeGridGap2SmSecondarySm2}>
         <div>
           <dt className={typeLabelUpperMuted}>{copy.resourceStatus}</dt>
-          <dd className="text-primary">{product.status}</dd>
+          <dd className="text-primary">{resourceStatusLabel(locale, product.status)}</dd>
         </div>
         <div>
           <dt className={typeLabelUpperMuted}>{copy.allowedAction}</dt>
@@ -167,7 +172,10 @@ export function ResourceModerationControls({
       {selectedBuild && selectedBuild.status !== "published" ? (
         <div className={surfaceInsetP3TextSmSecondary}>
           <p>
-            {copy.buildStatusLine(selectedBuild.version ?? selectedBuild.id, selectedBuild.status)}
+            {copy.buildStatusLine(
+              selectedBuild.version ?? selectedBuild.id,
+              resourceBuildStatusLabel(locale, selectedBuild.status),
+            )}
           </p>
           <Link
             href={unavailableBuildSupportHref()}
@@ -196,6 +204,19 @@ export function ResourceModerationControls({
             className={textareaClass}
           />
         </div>
+        <Input
+          id={`${field}-password`}
+          name="currentPassword"
+          type="password"
+          label={copy.currentPassword}
+          hint={copy.currentPasswordHelp}
+          autoComplete="current-password"
+          required
+          minLength={1}
+          maxLength={128}
+          value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)}
+        />
       </fieldset>
       {error ? <ErrorState title={error} description={copy.actionFailedDescription} /> : null}
       {saved ? (
@@ -204,7 +225,12 @@ export function ResourceModerationControls({
           {release ? copy.releaseNextAuthorStep : ""}
         </p>
       ) : null}
-      <Button type="submit" isLoading={busy} disabled={saved} className="min-h-11">
+      <Button
+        type="submit"
+        isLoading={busy}
+        disabled={saved || currentPassword.length === 0}
+        className="min-h-11"
+      >
         {busy ? copy.saving : release ? copy.release : copy.suspend}
       </Button>
     </form>

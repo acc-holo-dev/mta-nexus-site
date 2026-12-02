@@ -11,6 +11,7 @@ import { withBrowserMutation } from "../../../../../lib/http/browser-route-adapt
 /**
  * Release matured seller holds for the caller's personal or organization seller account.
  * Organization release requires owner/admin membership. Dark unless NEXUS_WALLET_ENGINE=1.
+ * The maturity clock is server time; only holds belonging to the resolved account qualify.
  */
 export const POST = withBrowserMutation(function POST(request: NextRequest) {
   return walletSessionRequest(request, true, async (actor) => {
@@ -25,10 +26,9 @@ export const POST = withBrowserMutation(function POST(request: NextRequest) {
       actor,
       parsed.data.organizationId,
     );
-    const released = await walletPaymentService.releaseMaturedHolds(
-      sellerAccountId,
-      parsed.data.nowIso,
-    );
+    // AUD-45: the release clock is the server's. The request body carries no `nowIso`,
+    // so a seller cannot advance time to mature their own future holds.
+    const released = await walletPaymentService.releaseMaturedHolds(sellerAccountId);
     return {
       accountId: sellerAccountId,
       organizationId: parsed.data.organizationId ?? null,

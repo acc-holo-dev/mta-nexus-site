@@ -14,6 +14,28 @@ export type LedgerTransaction = Parameters<Parameters<typeof db.transaction>[0]>
 const fingerprint = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
+/** Advisory-lock key that serializes every writer of one account + currency. */
+function accountLockKey(accountId: string, currency: string): string {
+  return `ledger-account:${accountId}:${currency}`;
+}
+
+/**
+ * Serialize wallet writers of one account + currency inside the caller's transaction.
+ * Debit paths must call this BEFORE reading the balance: otherwise two concurrent
+ * debits both read the same pre-debit balance, both pass the sufficiency check and
+ * the account overdraws. The lock is transaction-scoped, so the same key acquired
+ * later by postLedgerBatchInTransaction is a no-op re-entry of the held lock.
+ */
+export async function lockLedgerAccountInTransaction(
+  tx: LedgerTransaction,
+  accountId: string,
+  currency: string,
+): Promise<void> {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${accountLockKey(accountId, currency)}))`,
+  );
+}
+
 /**
  * Idempotent balanced journal write inside an open transaction.
  * Callers that also mutate orders/payments/entitlements must use this helper
@@ -77,8 +99,14 @@ export async function postLedgerBatchInTransaction(
     throw new AppError("Order cannot accept posting", 409, "ORDER_NOT_PAYABLE");
 
   const accounts = [...new Set(canonical.map((e) => `${e.accountId}:${e.currency}`))].sort();
-  for (const account of accounts)
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`ledger-account:${account}`}))`);
+  for (const account of accounts) {
+    const separator = account.indexOf(":");
+    await lockLedgerAccountInTransaction(
+      tx,
+      account.slice(0, separator),
+      account.slice(separator + 1),
+    );
+  }
 
   await tx.insert(batches).values({ id: idempotencyKey, fingerprint: digest });
   const records: LedgerEntry[] = [];

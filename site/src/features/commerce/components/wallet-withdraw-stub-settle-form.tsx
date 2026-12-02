@@ -1,11 +1,17 @@
 "use client";
 
-import { Button, ErrorState } from "@nexus/ui";
+import { Button, ErrorState, fieldControlClass } from "@nexus/ui";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { privateApiRequest } from "../../../lib/http/private-api-request";
 import { useNexusLocale } from "../../shell/locale";
-import { typeFlexWrapGap4Sm, typeSmSecondary, typeSmSuccess } from "../../shell/type-shell";
+import {
+  typeBlockSmPrimary,
+  typeFlexWrapGap4Sm,
+  typeMinSpace1,
+  typeSmSecondary,
+  typeSmSuccess,
+} from "../../shell/type-shell";
 import { getWalletCopy, walletError } from "../wallet-i18n";
 import { confirmedWalletWithdrawalStubSettle } from "../wallet-withdraw-stub-settle-confirmation";
 
@@ -25,10 +31,15 @@ export function WalletWithdrawStubSettleForm({
   const lock = useRef(false);
   const [busy, setBusy] = useState<"succeeded" | "failed" | null>(null);
   const [error, setError] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [resultKind, setResultKind] = useState<"payout_succeeded" | "payout_failed" | null>(null);
 
   async function submit(outcome: "succeeded" | "failed") {
     if (lock.current) return;
+    if (currentPassword.length === 0) {
+      setError(copy.withdrawCurrentPasswordRequired);
+      return;
+    }
     lock.current = true;
     setBusy(outcome);
     setError("");
@@ -38,6 +49,7 @@ export function WalletWithdrawStubSettleForm({
           method: "POST",
           json: {
             outcome,
+            currentPassword,
             ...(organizationId ? { organizationId } : {}),
           },
         }),
@@ -63,6 +75,7 @@ export function WalletWithdrawStubSettleForm({
     } finally {
       lock.current = false;
       setBusy(null);
+      setCurrentPassword("");
     }
   }
 
@@ -87,6 +100,26 @@ export function WalletWithdrawStubSettleForm({
       <p className={typeSmSecondary} role="note">
         {copy.withdrawStubSettleNote}
       </p>
+      <div className={typeMinSpace1}>
+        <label htmlFor={`${field}-stub-settle-password`} className={typeBlockSmPrimary}>
+          {copy.withdrawCurrentPassword}
+        </label>
+        <input
+          id={`${field}-stub-settle-password`}
+          name="currentPassword"
+          type="password"
+          autoComplete="current-password"
+          required
+          minLength={1}
+          maxLength={128}
+          disabled={busy !== null}
+          value={currentPassword}
+          onChange={(event) => {
+            setCurrentPassword(event.target.value);
+          }}
+          className={fieldControlClass({ disabled: busy !== null, className: "min-h-11" })}
+        />
+      </div>
       {error ? <ErrorState title={error} description={copy.withdrawStubSettleFailed} /> : null}
       <div className={typeFlexWrapGap4Sm}>
         <Button type="button" disabled={busy !== null} onClick={() => void submit("succeeded")}>

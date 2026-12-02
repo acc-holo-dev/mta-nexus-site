@@ -4,6 +4,7 @@ import {
   mockReactHooks,
   response,
   revision,
+  STAFF_PASSWORD,
 } from "../helpers/verification-applications-interaction-harness";
 
 const harness = vi.hoisted(() => ({
@@ -64,6 +65,7 @@ it("sends the observed evidence revision when deciding and blocks reusing that m
     decision: "approved",
     reviewNotes: "Reviewed saved evidence",
     expectedApplicationRevision: revision,
+    currentPassword: STAFF_PASSWORD,
   });
   expect(
     moderation().filter((node) => node.type === "button" && node.props.disabled === true),

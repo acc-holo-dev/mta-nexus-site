@@ -75,14 +75,17 @@ export class WalletSellerHoldRepository {
     return total;
   }
 
+  /**
+   * Seller-scoped release. AUD-45: the clock is server time only and cannot be supplied
+   * by the caller, so a seller cannot mature their own future holds by sending a later date.
+   */
   async releaseMaturedForSeller(input: {
     sellerAccountId: string;
-    nowIso?: string;
     limit?: number;
   }): Promise<WalletSellerHold[]> {
     return this.releaseMatured({
       sellerAccountId: input.sellerAccountId,
-      nowIso: input.nowIso,
+      nowIso: new Date().toISOString(),
       limit: input.limit,
     });
   }

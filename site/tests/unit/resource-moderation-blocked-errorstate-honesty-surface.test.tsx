@@ -15,7 +15,7 @@ const copy = readFileSync(
 );
 
 it("routes empty allowed-transitions moderation gate through ErrorState", () => {
-  expect(source).toContain('import { Button, ErrorState } from "@nexus/ui"');
+  expect(source).toContain('import { Button, ErrorState, Input } from "@nexus/ui"');
   expect(source).toContain("allowed.length === 0");
   expect(source).toContain("copy.noTransitionAllowed");
   expect(copy).toContain("noTransitionAllowed:");

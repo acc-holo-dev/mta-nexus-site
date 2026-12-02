@@ -3,6 +3,7 @@ import {
   createCommunityModerationInteractionHelpers,
   mockReactHooks,
   previous,
+  STAFF_PASSWORD,
 } from "../helpers/community-moderation-interaction-harness";
 
 const harness = vi.hoisted(() => ({
@@ -58,6 +59,7 @@ it("submits only observed publication fields, saves a confirmed revision and blo
     action: "publish",
     notes: "Reviewed reason",
     expectedUpdatedAt: previous,
+    currentPassword: STAFF_PASSWORD,
   });
   expect(init).toMatchObject({ method: "POST", credentials: "same-origin", cache: "no-store" });
   expect(init.signal).toBeInstanceOf(AbortSignal);

@@ -4,6 +4,7 @@ import {
   mockReactHooks,
   previous,
   response,
+  STAFF_PASSWORD,
 } from "../helpers/community-moderation-interaction-harness";
 
 const harness = vi.hoisted(() => ({
@@ -49,5 +50,6 @@ it("preserves the existing admin action contract and requires its exact acknowle
     action: "publish",
     notes: "Reviewed reason",
     expectedUpdatedAt: previous,
+    currentPassword: STAFF_PASSWORD,
   });
 });

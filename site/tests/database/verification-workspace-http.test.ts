@@ -18,7 +18,15 @@ vi.mock("next/server", async (original) => ({
   after: mocks.after,
 }));
 vi.mock("../../src/lib/services/accounts/auth-service", () => ({
-  authService: { getSession: mocks.session },
+  authService: {
+    getSession: mocks.session,
+    confirmStaffActionPassword: async (input: { email: string; currentPassword: string }) => {
+      if (input.currentPassword !== "correct-horse") {
+        throw new AppError("Current password is incorrect", 401, "FRESH_AUTH_REQUIRED");
+      }
+      return { expectedPasswordHash: "hashed-password" };
+    },
+  },
 }));
 vi.mock("../../src/lib/services/moderation/verification-workspace-service", () => ({
   verificationWorkspaceService: mocks,
@@ -27,7 +35,10 @@ vi.mock("@nexus/db", () => ({
   userRepository: { listModeratorIds: vi.fn() },
   notificationRepository: {},
 }));
-vi.mock("@nexus/security", () => ({ consumeRateLimit: mocks.rate }));
+vi.mock("@nexus/security", async (original) => ({
+  ...(await original()),
+  consumeRateLimit: mocks.rate,
+}));
 
 import { GET as own, PATCH as update } from "../../src/app/api/account/developer/route";
 import { PATCH as decide } from "../../src/app/api/admin/verification/[id]/route";
@@ -53,7 +64,13 @@ const profile = {
   expectedUpdatedAt: "2026-10-10T00:00:00.000Z",
   expectedActorId: "actor",
 };
-const decision = { decision: "approved", reviewNotes: " Reviewed evidence " };
+const decision = {
+  decision: "approved",
+  reviewNotes: " Reviewed evidence ",
+  currentPassword: "correct-horse",
+};
+/** The plaintext password is stripped by the route and never reaches the service. */
+const { currentPassword: _pd, ...verificationCommand } = decision;
 function request(method = "GET", body?: unknown, query = "", headers = {}) {
   return new NextRequest(`https://nexus.test/api/workspace/verification${query}`, {
     method,
@@ -175,7 +192,7 @@ it("confirms moderation results and rejects malformed decisions/id without write
     actor,
     "ver_application",
     {
-      ...decision,
+      ...verificationCommand,
       reviewNotes: "Reviewed evidence",
     },
     "test",
