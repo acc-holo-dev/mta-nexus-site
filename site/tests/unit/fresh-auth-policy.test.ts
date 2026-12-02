@@ -65,7 +65,7 @@ describe("fresh-auth requirements", () => {
     }
   });
 
-  it("binds every existing admin/actions command to staff_action → current_password", () => {
+  it("binds every staff admin command to staff_action → current_password", () => {
     expect(CRITICAL_STAFF_ADMIN_ACTIONS).toEqual([
       { targetType: "product", action: "feature" },
       { targetType: "product", action: "unfeature" },
@@ -81,6 +81,13 @@ describe("fresh-auth requirements", () => {
       { targetType: "build", action: "restore" },
       { targetType: "content", action: "publish" },
       { targetType: "content", action: "archive" },
+      // AUD-35: neighbouring staff routes must demand the same current password as /api/admin/actions.
+      { targetType: "community", action: "publish" },
+      { targetType: "community", action: "archive" },
+      { targetType: "resource", action: "suspend" },
+      { targetType: "resource", action: "restore" },
+      { targetType: "report", action: "remove_comment" },
+      { targetType: "report", action: "review" },
     ]);
     for (const row of CRITICAL_STAFF_ADMIN_ACTIONS) {
       expect(criticalStaffAdminFreshAuthAction(row.targetType, row.action)).toBe("staff_action");

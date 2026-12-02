@@ -27,6 +27,9 @@ type VerificationModerationControlsComponent = (props: {
 type ConfirmActionMock = Mock<(...args: unknown[]) => Promise<boolean>>;
 
 export const revision = "a".repeat(64);
+/** Plaintext typed into the current-password gate before a staff moderation action. */
+export const STAFF_PASSWORD = "Staff-password-123!";
+
 export const nextRevision = "b".repeat(64);
 
 export const response = (body: unknown, status = 200) =>
@@ -121,6 +124,12 @@ export function createVerificationApplicationsInteractionHelpers(
     if (!notes) throw Error("Missing moderator notes");
     (notes.props.onChange as (event: { target: { value: string } }) => void)({
       target: { value: "Reviewed saved evidence" },
+    });
+    // FLOW-22/AUD-35: approve/reject stay disabled until the current password is entered.
+    const password = moderation().find((node) => node.props.type === "password");
+    if (!password) throw Error("Missing current password field");
+    (password.props.onChange as (event: { target: { value: string } }) => void)({
+      target: { value: STAFF_PASSWORD },
     });
   }
 

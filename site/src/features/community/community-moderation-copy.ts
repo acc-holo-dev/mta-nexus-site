@@ -51,6 +51,10 @@ const en = {
   already: "The publication already has the requested state.",
   rate: "Too many moderation requests. Try again shortly.",
   reports: "Community reports",
+  currentPassword: "Current password",
+  currentPasswordHelp: "Confirm with your account password. A live session alone is not enough.",
+  freshAuthRequired:
+    "The current password was missing or incorrect. Enter it again to repeat the decision.",
 };
 const ru: Record<keyof typeof en, string> = {
   title: "Модерация публикаций",
@@ -103,6 +107,10 @@ const ru: Record<keyof typeof en, string> = {
   already: "Публикация уже находится в нужном состоянии.",
   rate: "Слишком много запросов модерации. Попробуйте чуть позже.",
   reports: "Жалобы сообщества",
+  currentPassword: "Текущий пароль",
+  currentPasswordHelp: "Подтвердите паролем аккаунта. Одной активной сессии недостаточно.",
+  freshAuthRequired:
+    "Текущий пароль не указан или указан неверно. Введите его снова, чтобы повторить решение.",
 };
 export const moderationCopy = (locale: Locale) => (locale === "ru" ? ru : en);
 export const moderationError = (locale: Locale, code: unknown) => {
@@ -128,6 +136,8 @@ export const moderationError = (locale: Locale, code: unknown) => {
     case "RATE_LIMIT_EXCEEDED":
     case "RATE_LIMITED":
       return copy.rate;
+    case "FRESH_AUTH_REQUIRED":
+      return copy.freshAuthRequired;
     case "UNCONFIRMED":
       return copy.uncertain;
     default:

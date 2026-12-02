@@ -1,7 +1,7 @@
 "use client";
 
 import type { ExplicitFxRate } from "@nexus/domain";
-import { Button, ErrorState } from "@nexus/ui";
+import { Button, ErrorState, fieldControlClass } from "@nexus/ui";
 import { walletWithdrawalCreateSchema } from "@nexus/validation";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useRef, useState } from "react";
@@ -9,8 +9,10 @@ import { privateApiRequest } from "../../../lib/http/private-api-request";
 import { useNexusLocale } from "../../shell/locale";
 import { panelClipSpace4P5 } from "../../shell/panel-shell";
 import {
+  typeBlockSmPrimary,
   typeBlockSpace2,
   typeGrid2Gap4,
+  typeMinSpace1,
   typeSmSecondary,
   typeSmSuccess,
   typeWFullSurfaceBorderP2,
@@ -18,7 +20,7 @@ import {
 } from "../../shell/type-shell";
 import { parseCommercialAmount } from "../commercial-confirmation";
 import { formatFinancialMinor } from "../financial-i18n";
-import { getWalletCopy, walletError } from "../wallet-i18n";
+import { getWalletCopy, walletError, walletIntentStatusLabel } from "../wallet-i18n";
 import {
   type ConfirmedWalletWithdrawal,
   confirmedWalletWithdrawal,
@@ -44,6 +46,7 @@ export function WalletWithdrawForm({
   const lock = useRef(false);
   const provider = useWalletProviderSelection(actorId, "payout");
   const [amount, setAmount] = useState("10.00");
+  const [currentPassword, setCurrentPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ConfirmedWalletWithdrawal | null>(null);
@@ -62,12 +65,18 @@ export function WalletWithdrawForm({
       setResult(null);
       return;
     }
+    if (currentPassword.length === 0) {
+      setError(copy.withdrawCurrentPasswordRequired);
+      setResult(null);
+      return;
+    }
     const idempotencyKey = `idem_${crypto.randomUUID().replaceAll("-", "")}`;
     const parsed = walletWithdrawalCreateSchema.safeParse({
       amount: minor,
       currency,
       providerId: provider.providerId,
       idempotencyKey,
+      currentPassword,
       ...(organizationId ? { organizationId } : {}),
     });
     if (!parsed.success) {
@@ -104,10 +113,12 @@ export function WalletWithdrawForm({
     } finally {
       lock.current = false;
       setBusy(false);
+      setCurrentPassword("");
     }
   }
 
   function withdrawError(code: unknown) {
+    if (code === "FRESH_AUTH_REQUIRED") return copy.errors.FRESH_AUTH_REQUIRED;
     if (code === "RATE_LIMIT_EXCEEDED" || code === "RATE_LIMITED") return copy.rateLimited;
     if (code === "UNAUTHORIZED" || code === "ACTOR_ID_REQUIRED") return copy.signInRequired;
     if (
@@ -166,6 +177,28 @@ export function WalletWithdrawForm({
             className={typeWFullSurfaceBorderP2}
           />
         </label>
+        <div className={typeMinSpace1}>
+          <label htmlFor={`${field}-password`} className={typeBlockSmPrimary}>
+            {copy.withdrawCurrentPassword}
+          </label>
+          <input
+            id={`${field}-password`}
+            name="currentPassword"
+            type="password"
+            autoComplete="current-password"
+            required
+            minLength={1}
+            maxLength={128}
+            value={currentPassword}
+            onChange={(event) => {
+              setCurrentPassword(event.target.value);
+            }}
+            className={fieldControlClass({ disabled: busy, className: "min-h-11" })}
+          />
+          <p className={typeSmSecondary} role="note">
+            {copy.withdrawCurrentPasswordNote}
+          </p>
+        </div>
       </fieldset>
       {error ? <ErrorState title={error} description={copy.withdrawFailed} /> : null}
       {result ? (
@@ -175,7 +208,7 @@ export function WalletWithdrawForm({
             {copy.intentId}: {result.intent.id}
           </p>
           <p>
-            {copy.status}: {result.intent.status}
+            {copy.status}: {walletIntentStatusLabel(locale, result.intent.status)}
           </p>
           <p>{formatFinancialMinor(result.intent.amount, result.intent.currency, locale)}</p>
           {rates !== undefined ? (

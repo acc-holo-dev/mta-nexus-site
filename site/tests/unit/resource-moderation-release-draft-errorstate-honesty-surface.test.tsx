@@ -11,7 +11,7 @@ const source = readFileSync(
 );
 
 it("locks release-returns-draft notice to ErrorState without soft text-warning", () => {
-  expect(source).toContain('import { Button, ErrorState } from "@nexus/ui"');
+  expect(source).toContain('import { Button, ErrorState, Input } from "@nexus/ui"');
   expect(source).toContain('id="resource-moderation-release-draft"');
   expect(source).toContain("copy.releaseDraftWarning");
   expect(source).toMatch(

@@ -15,12 +15,23 @@ const mocks = vi.hoisted(() => ({
   rate: vi.fn(),
 }));
 vi.mock("../../src/lib/services/accounts/auth-service", () => ({
-  authService: { getSession: mocks.session },
+  authService: {
+    getSession: mocks.session,
+    confirmStaffActionPassword: async (input: { email: string; currentPassword: string }) => {
+      if (input.currentPassword !== "correct-horse") {
+        throw new AppError("Current password is incorrect", 401, "FRESH_AUTH_REQUIRED");
+      }
+      return { expectedPasswordHash: "hashed-password" };
+    },
+  },
 }));
 vi.mock("../../src/lib/services/community/community-report-service", () => ({
   communityReportService: mocks,
 }));
-vi.mock("@nexus/security", () => ({ consumeRateLimit: mocks.rate }));
+vi.mock("@nexus/security", async (original) => ({
+  ...(await original()),
+  consumeRateLimit: mocks.rate,
+}));
 
 import { PATCH, GET as staffDetail } from "../../src/app/api/admin/reports/[id]/route";
 import { GET as staffList } from "../../src/app/api/admin/reports/route";
@@ -40,7 +51,10 @@ const decision = {
   expectedStatus: "open",
   expectedRevision: "a".repeat(64),
   notes: " Spam ",
+  currentPassword: "correct-horse",
 };
+/** The plaintext password is stripped by the route and never reaches a service. */
+const { currentPassword: _pw, ...commandBody } = decision;
 function request(method = "GET", body?: unknown, query = "", headers = {}) {
   return new NextRequest(`https://nexus.test/api/workspace/reports${query}`, {
     method,
@@ -152,7 +166,7 @@ it("confirms moderation writes without leaking reporter identity or deferring a 
   expect(mocks.decide).toHaveBeenCalledWith(
     actor,
     "report",
-    { ...decision, notes: "Spam" },
+    { ...commandBody, notes: "Spam" },
     "test",
   );
 });

@@ -27,7 +27,11 @@ import {
   walletSellerHolds,
 } from "../schema";
 import { lockInitiatingSession } from "./initiating-session";
-import { accountBalanceInTransaction, postLedgerBatchInTransaction } from "./ledger-posting";
+import {
+  accountBalanceInTransaction,
+  lockLedgerAccountInTransaction,
+  postLedgerBatchInTransaction,
+} from "./ledger-posting";
 import { lockPromoCode, redeemLockedPromo } from "./promo-codes";
 
 export type WalletPurchasedBuild = {
@@ -325,6 +329,11 @@ export class WalletOrderSettlementRepository {
 
       const accountId = `user:${input.buyerId}`;
       const currency = order.currency as WalletCurrency;
+      // AUD-01: serialize wallet debits of this account+currency before reading the
+      // balance. The order/payment/session locks above are per-order, so two orders of
+      // the same buyer used to read the same pre-debit balance and both pass the
+      // sufficiency check, overdrawing the account.
+      await lockLedgerAccountInTransaction(tx, accountId, currency);
       const availableBalance = await accountBalanceInTransaction(tx, accountId, currency);
       const split = allocateWalletSpendCommission({
         lines: commissionLines,

@@ -22,6 +22,7 @@ import {
 import {
   AppError,
   assertFxCurrencies,
+  assertProductionStubCreditRejected,
   assertSellerAccountId,
   buildStaffBalanceGrantPosting,
   buildVerifiedTopUpCreditPosting,
@@ -169,6 +170,7 @@ export class WalletPaymentService {
     providerId: PaymentProviderId;
     idempotencyKey: string;
     nowIso?: string;
+    expectedPasswordHash?: string;
   }): Promise<{ intent: WithdrawalIntent }> {
     if (!isWalletWithdrawEnabled()) {
       throw new AppError("Wallet withdrawals are disabled", 404, "WALLET_WITHDRAW_DISABLED");
@@ -219,6 +221,7 @@ export class WalletPaymentService {
       intent: awaiting,
       holdLedgerBatchId: `wwd_hold_${awaiting.id}`,
       holdEntries,
+      expectedPasswordHash: input.expectedPasswordHash,
     });
     return { intent: stored };
   }
@@ -255,6 +258,7 @@ export class WalletPaymentService {
   async cancelWithdrawal(input: {
     intentId: string;
     accountId: string;
+    expectedPasswordHash?: string;
   }): Promise<{ intent: WithdrawalIntent }> {
     if (!isWalletWithdrawEnabled()) {
       throw new AppError("Wallet withdrawals are disabled", 404, "WALLET_WITHDRAW_DISABLED");
@@ -279,6 +283,7 @@ export class WalletPaymentService {
       accountId: input.accountId,
       settleLedgerBatchId: `wwd_cancel_${stored.id}`,
       entries,
+      expectedPasswordHash: input.expectedPasswordHash,
     });
     return { intent: result.intent };
   }
@@ -291,6 +296,7 @@ export class WalletPaymentService {
     intentId: string;
     accountId: string;
     outcome: "succeeded" | "failed";
+    expectedPasswordHash?: string;
   }): Promise<{
     intent: WithdrawalIntent;
     kind: Extract<VerifiedProviderEvent["kind"], "payout_succeeded" | "payout_failed">;
@@ -343,6 +349,9 @@ export class WalletPaymentService {
     kind: Extract<VerifiedProviderEvent["kind"], "topup_succeeded" | "topup_failed">;
     credited: boolean;
   }> {
+    // AUD-43: fail closed before any read or mutation, so in production the intent is
+    // never marked succeeded and no ledger credit is posted.
+    assertProductionStubCreditRejected();
     if (!isWalletEngineEnabled()) {
       throw new AppError("Wallet engine is disabled", 404, "WALLET_ENGINE_DISABLED");
     }
@@ -1001,9 +1010,13 @@ export class WalletPaymentService {
     return this.holds.listHeldBySeller(sellerAccountId, limit);
   }
 
-  async releaseMaturedHolds(sellerAccountId: string, nowIso?: string): Promise<WalletSellerHold[]> {
+  /**
+   * AUD-45: no caller-supplied clock. Maturity is decided by server time inside the
+   * repository, so a seller cannot advance time to release holds that are not yet due.
+   */
+  async releaseMaturedHolds(sellerAccountId: string): Promise<WalletSellerHold[]> {
     assertSellerAccountId(sellerAccountId);
-    return this.holds.releaseMaturedForSeller({ sellerAccountId, nowIso });
+    return this.holds.releaseMaturedForSeller({ sellerAccountId });
   }
 
   /** Operator/admin batch: release matured holds across all seller accounts. */
