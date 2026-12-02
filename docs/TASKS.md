@@ -944,9 +944,9 @@ Release applicability: scope_specific_acceptance_not_a_universal_launch_gate.
 
 ## AUD-01 — Списание с кошелька проверяет баланс до блокировки счёта
 
-**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** not_started. **Область полномочий:** local_development.
+**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** done. **Область полномочий:** local_development.
 
-**Заметка исполнения.** Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось.
+**Заметка исполнения.** Доказано детерминированной проверкой порядка блокировок в `wallet-ledger-account-lock.test.ts`; реальная гонка двух соединений Postgres не запускалась (на хосте нет Docker).
 
 **Исходные пункты:** AUD-01. **Решения обсуждения:** NX-011, NX-015.
 
@@ -980,10 +980,10 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ### Источники
 
-- [site/packages/db/src/repositories/wallet-withdrawal.ts · `insertHoldAwaiting` берёт `wallet-withdraw:${intent.id}`, читает баланс и только потом `postLedgerBatchInTransaction` берёт `ledger-account:`. `buildWalletSpendPosting` сравнивает `availableBalance` в памяти до этой блокировки. Триггер `ledger_balance_insert_guard` отклоняет только выход за int32, пола «не ниже нуля» нет.](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/src/repositories/wallet-withdrawal.ts)
-- [site/packages/db/src/repositories/wallet-order-settlement.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/src/repositories/wallet-order-settlement.ts)
-- [site/packages/db/src/repositories/ledger-posting.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/src/repositories/ledger-posting.ts)
-- [site/packages/db/migrations/0095_ledger_staff_grant.sql · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/migrations/0095_ledger_staff_grant.sql)
+- [site/packages/db/src/repositories/wallet-withdrawal.ts · Проводка берёт `pg_advisory_xact_lock` на `user:{id}` до чтения баланса, поэтому два параллельных списания с баланса 100 по 80 сериализуются: одно завершается `WALLET_INSUFFICIENT_FUNDS`, суммы проводок остаются неотрицательными.](https://github.com/acc-holo-dev/mta-nexus-site/blob/43489a50a77ce62ac4e7dbf87656b4f1b6fea44e/site/packages/db/src/repositories/wallet-withdrawal.ts)
+- [site/packages/db/src/repositories/wallet-order-settlement.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/43489a50a77ce62ac4e7dbf87656b4f1b6fea44e/site/packages/db/src/repositories/wallet-order-settlement.ts)
+- [site/packages/db/src/repositories/ledger-posting.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/43489a50a77ce62ac4e7dbf87656b4f1b6fea44e/site/packages/db/src/repositories/ledger-posting.ts)
+- [site/packages/db/migrations/0095_ledger_staff_grant.sql · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/43489a50a77ce62ac4e7dbf87656b4f1b6fea44e/site/packages/db/migrations/0095_ledger_staff_grant.sql)
 
 ### Ограничения
 
@@ -2461,9 +2461,9 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ## AUD-35 — Соседние маршруты персонала не спрашивают текущий пароль
 
-**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** not_started. **Область полномочий:** local_development.
+**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** done. **Область полномочий:** local_development.
 
-**Заметка исполнения.** Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось.
+**Заметка исполнения.** Серверная половина в `78736edc7`, клиентская в `5c6053266`. `admin-staff-fresh-auth.test.ts` (298 строк) проверяет отказ до записи на всех четырёх маршрутах; interaction-спеки покрывают три компонента.
 
 **Исходные пункты:** AUD-35. **Решения обсуждения:** NX-011.
 
@@ -2499,12 +2499,12 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ### Источники
 
-- [site/src/app/api/admin/community/\[id\]/route.ts · `CRITICAL_STAFF_ADMIN_ACTIONS` включает `content` publish/archive, `verification` approve/reject, `product` suspend/restore и `report` resolve/dismiss. `actions` вызывает `confirmStaffActionPassword`. Четыре соседних маршрута принимают команду и токен сессии, поля пароля в их схемах нет.](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/community/[id]/route.ts)
-- [site/src/app/api/admin/verification/\[id\]/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/verification/[id]/route.ts)
-- [site/src/app/api/admin/resources/\[id\]/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/resources/[id]/route.ts)
-- [site/src/app/api/admin/reports/\[id\]/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/reports/[id]/route.ts)
-- [site/packages/security/src/fresh-auth-policy.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/security/src/fresh-auth-policy.ts)
-- [site/src/app/api/admin/actions/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/admin/actions/route.ts)
+- [site/src/app/api/admin/community/\[id\]/route.ts · `CRITICAL_STAFF_ADMIN_ACTIONS` включает `content` publish/archive, `verification` approve/reject, `product` suspend/restore и `report` resolve/dismiss. `actions` вызывает `confirmStaffActionPassword`. Четыре соседних маршрута принимают команду и токен сессии, поля пароля в их схемах нет.](https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/community/[id]/route.ts)
+- [site/src/app/api/admin/verification/\[id\]/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/verification/[id]/route.ts)
+- [site/src/app/api/admin/resources/\[id\]/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/resources/[id]/route.ts)
+- [site/src/app/api/admin/reports/\[id\]/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/reports/[id]/route.ts)
+- [site/packages/security/src/fresh-auth-policy.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/packages/security/src/fresh-auth-policy.ts)
+- [site/src/app/api/admin/actions/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/5c60532662dfe62d1dc28bc25cc39ce630d6b2d0/site/src/app/api/admin/actions/route.ts)
 
 ### Ограничения
 
@@ -2749,9 +2749,9 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ## AUD-41 — Вывод средств не требует текущий пароль
 
-**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** not_started. **Область полномочий:** local_development.
+**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** done. **Область полномочий:** local_development.
 
-**Заметка исполнения.** Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось.
+**Заметка исполнения.** Серверная половина в `78736edc7`, речек внутри транзакции в `aa49f8063`, клиентская в `085dbc9c4`. Пароль доказанно отвергается до любой записи; речек по источнику подтверждён для старта и отмены, для `settleVerified` речек не подключён, гонка на уровне БД не запускалась.
 
 **Исходные пункты:** AUD-41. **Решения обсуждения:** NX-011, NX-015.
 
@@ -2786,11 +2786,11 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ### Источники
 
-- [site/src/app/api/wallet/withdrawals/route.ts · `freshAuthRequirement("withdrawal")` принимает только `current_password`, `sessionSatisfies` равен `false`. `walletWithdrawalCreateSchema` поля пароля не содержит. `POST` сверяет заголовок актора и вызывает `startWithdrawal`. Отмена и stub-settle устроены так же.](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/withdrawals/route.ts)
-- [site/src/app/api/wallet/withdrawals/\[id\]/cancel/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/withdrawals/[id]/cancel/route.ts)
-- [site/src/app/api/wallet/withdrawals/\[id\]/stub-settle/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/withdrawals/[id]/stub-settle/route.ts)
-- [site/packages/security/src/fresh-auth-policy.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/security/src/fresh-auth-policy.ts)
-- [site/packages/validation/src/wallet-payments.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/validation/src/wallet-payments.ts)
+- [site/src/app/api/wallet/withdrawals/route.ts · `freshAuthRequirement("withdrawal")` принимает только `current_password`, `sessionSatisfies` равен `false`. `walletWithdrawalCreateSchema` поля пароля не содержит. `POST` сверяет заголовок актора и вызывает `startWithdrawal`. Отмена и stub-settle устроены так же.](https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/src/app/api/wallet/withdrawals/route.ts)
+- [site/src/app/api/wallet/withdrawals/\[id\]/cancel/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/src/app/api/wallet/withdrawals/[id]/cancel/route.ts)
+- [site/src/app/api/wallet/withdrawals/\[id\]/stub-settle/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/src/app/api/wallet/withdrawals/[id]/stub-settle/route.ts)
+- [site/packages/security/src/fresh-auth-policy.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/packages/security/src/fresh-auth-policy.ts)
+- [site/packages/validation/src/wallet-payments.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/78736edc7e57d586914ae4c68b01ee9a80cd7f0a/site/packages/validation/src/wallet-payments.ts)
 
 ### Ограничения
 
@@ -2801,9 +2801,9 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ## AUD-42 — Stub-webhook принимает постоянную подпись `stub-ok`
 
-**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** not_started. **Область полномочий:** local_development.
+**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** done. **Область полномочий:** local_development.
 
-**Заметка исполнения.** Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось.
+**Заметка исполнения.** Исправлено коммитом `d3b1594d3` до этой ветки; отказ поднят в domain до обработки события. Production deploy не выполнялся.
 
 **Исходные пункты:** AUD-42. **Решения обсуждения:** NX-011, NX-015.
 
@@ -2836,9 +2836,9 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ### Источники
 
-- [site/packages/domain/src/wallet-payments.ts · `verifyWebhook` сравнивает заголовок с `"stub-ok"` и не читает `NODE_ENV`. `walletWebhookRequest` требует только `requireWalletEngineEnabled()`. `defaultWalletPaymentProviders` всегда создаёт `StubPaymentProvider`.](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/domain/src/wallet-payments.ts)
-- [site/src/app/api/wallet/providers/\[providerId\]/webhook/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/providers/[providerId]/webhook/route.ts)
-- [site/src/features/commerce/wallet-http.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/features/commerce/wallet-http.ts)
+- [site/packages/domain/src/wallet-payments.ts · В production запрос с заголовком `stub-ok` отвергается в domain до обработки события: top-up не зачисляется, выплата не закрывается.](https://github.com/acc-holo-dev/mta-nexus-site/blob/d3b1594d3c823aa1b4755f35b4069254dca8ae38/site/packages/domain/src/wallet-payments.ts)
+- [site/src/app/api/wallet/providers/\[providerId\]/webhook/route.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/d3b1594d3c823aa1b4755f35b4069254dca8ae38/site/src/app/api/wallet/providers/[providerId]/webhook/route.ts)
+- [site/src/features/commerce/wallet-http.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/d3b1594d3c823aa1b4755f35b4069254dca8ae38/site/src/features/commerce/wallet-http.ts)
 
 ### Ограничения
 
@@ -2849,9 +2849,9 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ## AUD-43 — Stub-пополнение зачисляет баланс без кассы и без запрета production
 
-**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** not_started. **Область полномочий:** local_development.
+**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** done. **Область полномочий:** local_development.
 
-**Заметка исполнения.** Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось.
+**Заметка исполнения.** Доказано unit- и HTTP-тестами в production-режиме; production deploy не выполнялся.
 
 **Исходные пункты:** AUD-43. **Решения обсуждения:** NX-011, NX-015.
 
@@ -2883,8 +2883,8 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ### Источники
 
-- [site/src/app/api/wallet/topups/\[id\]/stub-credit/route.ts · Обработчик проверяет актора и вызывает `creditStubTopUp`. Метод требует только включённый движок, сверяет `accountId` и `providerId === "stub"`, затем сам собирает тело и вызывает `applyVerifiedWebhook` с заголовком `x-nexus-stub-signature: stub-ok`. Проверки `NODE_ENV` нет.](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/topups/[id]/stub-credit/route.ts)
-- [site/src/lib/services/commerce/wallet-payment-service.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/lib/services/commerce/wallet-payment-service.ts)
+- [site/src/app/api/wallet/topups/\[id\]/stub-credit/route.ts · Обработчик проверяет актора и вызывает `creditStubTopUp`. Метод требует только включённый движок, сверяет `accountId` и `providerId === "stub"`, затем сам собирает тело и вызывает `applyVerifiedWebhook` с заголовком `x-nexus-stub-signature: stub-ok`. Проверки `NODE_ENV` нет.](https://github.com/acc-holo-dev/mta-nexus-site/blob/efb5b593e421ae6af155d1ec731e31e25beaa4c6/site/src/app/api/wallet/topups/[id]/stub-credit/route.ts)
+- [site/src/lib/services/commerce/wallet-payment-service.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/efb5b593e421ae6af155d1ec731e31e25beaa4c6/site/src/lib/services/commerce/wallet-payment-service.ts)
 
 ### Ограничения
 
@@ -2948,9 +2948,9 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ## AUD-45 — Продавец снимает удержание кошелька чужими часами
 
-**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** not_started. **Область полномочий:** local_development.
+**Фаза:** F1. **Приоритет:** P1. **Решение:** existing_goal. **Очередь:** specified. **Исполнение:** done. **Область полномочий:** local_development.
 
-**Заметка исполнения.** Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось.
+**Заметка исполнения.** Доказано на unit- и источниковом уровне; интеграционного теста БД на строке `held` нет.
 
 **Исходные пункты:** AUD-45. **Решения обсуждения:** NX-011, NX-015.
 
@@ -2984,10 +2984,10 @@ Release applicability: fix_confirmed_defect_before_next_beta_candidate.
 
 ### Источники
 
-- [site/src/app/api/wallet/holds/release-matured/route.ts · `walletHoldReleaseSchema` принимает любой `z.string().datetime()`. Маршрут продавца передаёт `parsed.data.nowIso` в `releaseMaturedHolds`. Репозиторий сравнивает `walletSellerHolds.releaseAt <= now` с этой датой и проводит проводку освобождения.](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/app/api/wallet/holds/release-matured/route.ts)
-- [site/packages/validation/src/wallet-payments.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/validation/src/wallet-payments.ts)
-- [site/src/lib/services/commerce/wallet-payment-service.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/src/lib/services/commerce/wallet-payment-service.ts)
-- [site/packages/db/src/repositories/wallet-seller-holds.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/e3e5da911593ee9229c9e15b8879661bc6d1b94b/site/packages/db/src/repositories/wallet-seller-holds.ts)
+- [site/src/app/api/wallet/holds/release-matured/route.ts · `walletHoldReleaseSchema` принимает любой `z.string().datetime()`. Маршрут продавца передаёт `parsed.data.nowIso` в `releaseMaturedHolds`. Репозиторий сравнивает `walletSellerHolds.releaseAt <= now` с этой датой и проводит проводку освобождения.](https://github.com/acc-holo-dev/mta-nexus-site/blob/1de3a35d40c79f71b5a5f0b240663bbe7780db8e/site/src/app/api/wallet/holds/release-matured/route.ts)
+- [site/packages/validation/src/wallet-payments.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/1de3a35d40c79f71b5a5f0b240663bbe7780db8e/site/packages/validation/src/wallet-payments.ts)
+- [site/src/lib/services/commerce/wallet-payment-service.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/1de3a35d40c79f71b5a5f0b240663bbe7780db8e/site/src/lib/services/commerce/wallet-payment-service.ts)
+- [site/packages/db/src/repositories/wallet-seller-holds.ts · e3e5da911593ee9229c9e15b8879661bc6d1b94b](https://github.com/acc-holo-dev/mta-nexus-site/blob/1de3a35d40c79f71b5a5f0b240663bbe7780db8e/site/packages/db/src/repositories/wallet-seller-holds.ts)
 
 ### Ограничения
 
