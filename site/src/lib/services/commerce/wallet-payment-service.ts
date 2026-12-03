@@ -475,10 +475,10 @@ export class WalletPaymentService {
       throw new AppError("Withdrawal intent not found", 404, "WITHDRAWAL_NOT_FOUND");
     }
     if (event.kind === "payout_failed") {
-      // A redelivered failure is not a new movement: the repository already
-      // marked this intent failed for this provider event, and the domain
-      // posting builder rejects a non-awaiting intent.
-      if (stored.status === "failed" && stored.providerEventId === event.providerEventId) {
+      // A failed withdrawal intent is terminal: the money already left escrow.
+      // The domain posting builder rejects a non-awaiting intent, so a
+      // redelivered failure must be answered here instead of posting again.
+      if (stored.status === "failed") {
         return { intent: stored, entries: null, kind: event.kind };
       }
       const entries = buildVerifiedWithdrawalRefundPosting({

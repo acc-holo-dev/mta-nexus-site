@@ -51,11 +51,10 @@ function eventBody(
 }
 
 /**
- * Payout repository double. `entries` models the repository contract: postings
- * are returned only when this call wrote them; a repeat of an already applied
- * provider event returns `null`.
+ * Payout repository double. It writes postings on every call it receives, so a
+ * repeat test can only pass when the service itself refuses to re-post.
  */
-function memoryWithdrawals(initial: WithdrawalIntent, repeatWritesPostings: boolean) {
+function memoryWithdrawals(initial: WithdrawalIntent) {
   const byId = new Map<string, WithdrawalIntent>([[initial.id, initial]]);
   const calls = { fail: 0 };
   return {
@@ -72,17 +71,8 @@ function memoryWithdrawals(initial: WithdrawalIntent, repeatWritesPostings: bool
       calls.fail += 1;
       const current = byId.get(input.intentId);
       if (!current) throw new Error("missing withdrawal");
-      const next: WithdrawalIntent = {
-        ...current,
-        status: "failed",
-        providerEventId: input.providerEventId,
-      };
+      const next: WithdrawalIntent = { ...current, status: "failed" };
       byId.set(input.intentId, next);
-      const alreadyApplied =
-        current.status === "failed" && current.providerEventId === input.providerEventId;
-      if (alreadyApplied && !repeatWritesPostings) {
-        return { intent: next, entries: null };
-      }
       return { intent: next, entries: input.entries };
     },
   };
@@ -112,11 +102,7 @@ function memoryTopups(creditReturnsPostings: boolean) {
     }) {
       const current = byId.get(input.intentId);
       if (!current) throw new Error("missing top-up");
-      const next: TopUpIntent = {
-        ...current,
-        status: "succeeded",
-        providerEventId: input.providerEventId,
-      };
+      const next: TopUpIntent = { ...current, status: "succeeded" };
       byId.set(input.intentId, next);
       return { intent: next, entries: creditReturnsPostings ? input.entries : null };
     },
@@ -162,7 +148,7 @@ async function startTopUp(service: WalletPaymentService) {
 describe("AUD-02 duplicate provider events do not resurrect wallet postings", () => {
   it("returns the postings the payout repository wrote on the first failure", async () => {
     const withdrawal = pendingWithdrawal("wwd_aud02_first");
-    const withdrawals = memoryWithdrawals(withdrawal, true);
+    const withdrawals = memoryWithdrawals(withdrawal);
     const service = serviceWith(withdrawals);
 
     const failed = await service.applyVerifiedWebhook(
@@ -182,7 +168,7 @@ describe("AUD-02 duplicate provider events do not resurrect wallet postings", ()
     const withdrawal = pendingWithdrawal("wwd_aud02_repeat");
     // The double returns postings on any repeat; only the service can decide
     // that a repeat is not a new movement.
-    const withdrawals = memoryWithdrawals(withdrawal, true);
+    const withdrawals = memoryWithdrawals(withdrawal);
     const service = serviceWith(withdrawals);
     const body = eventBody("payout_failed", withdrawal.id, 250);
 
@@ -198,7 +184,7 @@ describe("AUD-02 duplicate provider events do not resurrect wallet postings", ()
 
   it("reports a repeated payout failure as not settled", async () => {
     const withdrawal = pendingWithdrawal("wwd_aud02_flag");
-    const withdrawals = memoryWithdrawals(withdrawal, true);
+    const withdrawals = memoryWithdrawals(withdrawal);
     const service = serviceWith(withdrawals);
     const body = eventBody("payout_failed", withdrawal.id, 250);
 
@@ -214,9 +200,8 @@ describe("AUD-02 duplicate provider events do not resurrect wallet postings", ()
     const withdrawal: WithdrawalIntent = {
       ...pendingWithdrawal("wwd_aud02_failed"),
       status: "failed",
-      providerEventId: "stub_evt_payout_failed",
     };
-    const withdrawals = memoryWithdrawals(withdrawal, true);
+    const withdrawals = memoryWithdrawals(withdrawal);
     const service = serviceWith(withdrawals);
 
     const repeat = await service.applyVerifiedWebhook(
@@ -231,7 +216,7 @@ describe("AUD-02 duplicate provider events do not resurrect wallet postings", ()
   });
 
   it("returns no postings when the top-up repository reports no new entries", async () => {
-    const withdrawals = memoryWithdrawals(pendingWithdrawal("wwd_aud02_unused"), true);
+    const withdrawals = memoryWithdrawals(pendingWithdrawal("wwd_aud02_unused"));
     const topups = memoryTopups(false);
     const service = serviceWith(withdrawals, topups);
     const started = await startTopUp(service);
@@ -251,9 +236,8 @@ describe("AUD-02 duplicate provider events do not resurrect wallet postings", ()
     const withdrawal: WithdrawalIntent = {
       ...pendingWithdrawal("wwd_aud02_settled"),
       status: "succeeded",
-      providerEventId: "stub_evt_payout_succeeded",
     };
-    const withdrawals = memoryWithdrawals(withdrawal, false);
+    const withdrawals = memoryWithdrawals(withdrawal);
     const service = serviceWith(withdrawals);
 
     const repeat = await service.applyVerifiedWebhook(
