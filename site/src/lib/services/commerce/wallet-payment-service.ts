@@ -449,7 +449,7 @@ export class WalletPaymentService {
       });
       return {
         intent: result.intent,
-        entries: result.entries ?? credited.entries,
+        entries: result.entries,
         kind: event.kind,
       };
     }
@@ -475,6 +475,12 @@ export class WalletPaymentService {
       throw new AppError("Withdrawal intent not found", 404, "WITHDRAWAL_NOT_FOUND");
     }
     if (event.kind === "payout_failed") {
+      // A redelivered failure is not a new movement: the repository already
+      // marked this intent failed for this provider event, and the domain
+      // posting builder rejects a non-awaiting intent.
+      if (stored.status === "failed" && stored.providerEventId === event.providerEventId) {
+        return { intent: stored, entries: null, kind: event.kind };
+      }
       const entries = buildVerifiedWithdrawalRefundPosting({
         intent: stored,
         event,
@@ -487,7 +493,7 @@ export class WalletPaymentService {
         settleLedgerBatchId: `wwd_fail_${stored.id}`,
         entries,
       });
-      return { intent: result.intent, entries: result.entries ?? entries, kind: event.kind };
+      return { intent: result.intent, entries: result.entries, kind: event.kind };
     }
     if (stored.status === "succeeded") {
       return { intent: stored, entries: null, kind: event.kind };
@@ -504,7 +510,7 @@ export class WalletPaymentService {
       settleLedgerBatchId: `wwd_pay_${stored.id}`,
       entries,
     });
-    return { intent: result.intent, entries: result.entries ?? entries, kind: event.kind };
+    return { intent: result.intent, entries: result.entries, kind: event.kind };
   }
 
   spendFromWallet(input: {
