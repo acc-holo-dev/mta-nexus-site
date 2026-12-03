@@ -4,9 +4,9 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDictionary, type Locale } from "../../../lib/i18n";
+import { formatBuildSize } from "../../../lib/build-size";
+import { getDictionary } from "../../../lib/i18n";
 import { getRequestLocale } from "../../../lib/i18n/server";
-import { unknownMarker } from "../../../lib/i18n/unknown";
 import { authService } from "../../../lib/services/accounts/auth-service";
 import { commerceService } from "../../../lib/services/commerce/commerce-service";
 import { productService } from "../../../lib/services/commerce/product-service";
@@ -37,12 +37,6 @@ import {
   parseReleaseHistoryPage,
   releaseHistoryHref,
 } from "../public-release-history";
-
-function formatBuildSize(bytes: number, locale: Locale): string {
-  if (!Number.isSafeInteger(bytes) || bytes <= 0) return unknownMarker(locale);
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.ceil(bytes / 1024))} KiB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
-}
 
 export async function publicResourceVersionsMetadata(): Promise<Metadata> {
   return {
