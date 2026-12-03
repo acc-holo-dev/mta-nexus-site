@@ -1,7 +1,7 @@
 # Топология кода: AS-IS scoreboard и TO-BE читаемость
 
-**measured_at:** 27 ноября 2026 (Europe/Moscow).  
-**source_sha:** `14e58bb00` (`cursor/record-audit-tasks-5dbf`, audit fixes through the home notice labels).  
+**measured_at:** 2 декабря 2026 (Europe/Moscow).  
+**source_sha:** `73c061a57` (`main`, merge of `dev`: six P1 audit fixes, 2027 profile absent).  
 **Машинный снимок:** [`planning/code-topology-counts.json`](../../planning/code-topology-counts.json).  
 **Регенерация:** `python3 planning/tools/inventory_code_topology.py --output planning/code-topology-counts.json`  
 **Проверка drift:** `python3 planning/tools/inventory_code_topology.py --check planning/code-topology-counts.json` (git-tracked counts; `source_sha` информативный)
@@ -31,7 +31,7 @@ site/
 
 ## Counts (HEAD inventory)
 
-| Область                    |            Факт на `14e58bb00` |
+| Область                    |            Факт на `73c061a57` |
 | -------------------------- | -----------------------------: |
 | `features/*` domains       |                             13 |
 | `components/` tree files   |                              0 |
@@ -42,7 +42,7 @@ site/
 | `lib/services/` root files |                              0 |
 | `lib/**/*-i18n.ts`         |                              0 |
 | `app/**/route.ts`          |                            305 |
-| `site/tests` files         |                           1796 |
+| `site/tests` files         |                           1803 |
 | `@nexus/ui` src files      |                             20 |
 | `@nexus/domain` src files  |                             59 |
 | `@nexus/db` src files      |                            208 |
@@ -51,19 +51,19 @@ site/
 
 | Feature       | files |  bytes |
 | ------------- | ----: | -----: |
-| accounts      |    92 | 245047 |
-| commerce      |   208 | 878063 |
-| community     |   155 | 645184 |
+| accounts      |    92 | 244993 |
+| commerce      |   208 | 882131 |
+| community     |   155 | 647114 |
 | discovery     |    22 |  50623 |
-| library       |   124 | 527582 |
-| moderation    |    56 | 223639 |
+| library       |   124 | 528250 |
+| moderation    |    56 | 224586 |
 | notifications |    28 | 143879 |
 | organizations |    61 | 207432 |
-| resources     |   232 | 943266 |
+| resources     |   232 | 943945 |
 | servers       |   113 | 390853 |
-| shell         |   101 | 213513 |
+| shell         |   101 | 213820 |
 | support       |    30 | 123436 |
-| trust         |    28 |  83844 |
+| trust         |    28 |  84553 |
 
 Эталон границ: [`features/servers/README.md`](../../site/src/features/servers/README.md) (`client` / `server` / `model` + server-only ports, без прямого импорта внутренностей снаружи).
 
