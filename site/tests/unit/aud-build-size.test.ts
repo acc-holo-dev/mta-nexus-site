@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-
-import { formatBuildSize } from "../../src/lib/build-size";
 import { getDictionary } from "../../src/lib/i18n";
+import { formatBuildSize } from "../../src/lib/i18n/build-size";
 
 describe("AUD-52 one archive size per byte count", () => {
   it("renders the same number and unit on the card and in the version history", () => {

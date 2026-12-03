@@ -1,8 +1,8 @@
 import { EmptyState, ErrorState, SectionHeader, StatusBadge } from "@nexus/ui";
 import { PackageCheck, ShieldAlert } from "lucide-react";
 import Link from "next/link";
-import { formatBuildSize } from "../../../lib/build-size";
 import type { getDictionary, Locale } from "../../../lib/i18n";
+import { formatBuildSize } from "../../../lib/i18n/build-size";
 import { BuildQuarantineControls } from "../../resources/quarantine-controls";
 import { linkAccent } from "../../shell/link-shell";
 import { panelFlexBetweenP4 } from "../../shell/panel-shell";

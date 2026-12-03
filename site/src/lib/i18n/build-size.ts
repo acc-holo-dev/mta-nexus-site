@@ -1,5 +1,5 @@
-import type { Locale } from "./i18n";
-import { unknownMarker } from "./i18n/unknown";
+import type { Locale } from "./index";
+import { unknownMarker } from "./unknown";
 
 /**
  * One rendering for a build archive size, shared by the detail card, the
