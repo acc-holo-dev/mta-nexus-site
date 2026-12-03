@@ -2753,11 +2753,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`322033a49` — заголовок русского раздела кошелька в условиях; `ec591dea5` — `site/tests/unit/aud-ui-label-fidelity.test.ts`. Все заголовки разделов русского юридического словаря на кириллице, английской фразы `Stored value site wallet` нет. Проверен словарь `ru`; живой рендер страницы условий не проверялся."
         },
         {
           "id": "AUD-34",
@@ -3535,11 +3535,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`322033a49` — ссылка вкладки ленты; `ec591dea5` — `site/tests/unit/aud-ui-label-fidelity.test.ts`. Ссылка текущей вкладки сохраняет `q` и `verified`, для типа `servers` ещё `language`, `region` и `gameMode`, и не несёт `cursor`; при смене типа `q` и `verified` сохраняются. Проверена сборка ссылки, клик по вкладке в браузере не проверялся."
         },
         {
           "id": "AUD-47",
@@ -3592,11 +3592,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`322033a49` — подписи статуса продукта и выбранной сборки; `ec591dea5` — `site/tests/unit/aud-ui-label-fidelity.test.ts`. Все продуктовые и билдовые статусы дают подпись активной локали, машинный код не показывается даже при неизвестном статусе. Проверена функция подписи, DOM модерации и жизненного цикла не проверялся."
         },
         {
           "id": "AUD-48",
@@ -3647,11 +3647,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`322033a49` — подпись статуса в квитанциях; `ec591dea5` — `site/tests/unit/aud-ui-label-fidelity.test.ts`. Обе квитанции берут ту же подпись, что список операций кошелька, для `awaiting_provider`, `succeeded`, `failed` и `cancelled`. Проверена функция подписи, живой рендер квитанций не проверялся."
         },
         {
           "id": "AUD-49",
