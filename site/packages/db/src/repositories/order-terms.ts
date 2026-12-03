@@ -33,6 +33,8 @@ export class OrderTermsRepository {
             orderNumber: orders.orderNumber,
             status: orders.status,
             totalAmount: orders.totalAmount,
+            listAmount: orders.listAmount,
+            discountAmount: orders.discountAmount,
             currency: orders.currency,
             createdAt: orders.createdAt,
           })
@@ -90,12 +92,17 @@ export class OrderTermsRepository {
             terms,
           };
         });
+        const { listAmount: listed, discountAmount: discounted, ...orderFields } = order;
+        // Lines record catalog prices, so a promo order balances against listAmount,
+        // and the charged total equals listAmount minus the recorded discount.
         const currencyMismatch = totals.some((r) => r.currency !== order.currency),
           sum = totals
             .filter((r) => r.currency === order.currency)
-            .reduce((n, r) => n + BigInt(r.value), 0n);
+            .reduce((n, r) => n + BigInt(r.value), 0n),
+          listAmount = listed ?? order.totalAmount,
+          discountAmount = discounted ?? 0;
         return {
-          order,
+          order: orderFields,
           observedAt: new Date(),
           lines,
           summary: {
@@ -103,7 +110,10 @@ export class OrderTermsRepository {
             legacyLines,
             recordedLines: total - legacyLines,
             totals: totals.map((r) => ({ currency: r.currency, value: r.value })),
-            amountMismatch: currencyMismatch || sum !== BigInt(order.totalAmount),
+            amountMismatch:
+              currencyMismatch ||
+              sum !== BigInt(listAmount) ||
+              listAmount - discountAmount !== order.totalAmount,
             currencyMismatch,
             negativeValues: order.totalAmount < 0 || totals.some((r) => r.negative),
             unsupportedCurrency:

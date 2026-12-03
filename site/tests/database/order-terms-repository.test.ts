@@ -42,7 +42,7 @@ const terms = {
   line: { unitPrice: 100, currency: "USD" },
   baseline: { commissionBps: 1000, holdDays: 7, licenseModel: "single_server" },
 };
-const root = ["ord_a", "NUMBER", "pending", 100, "USD", date],
+const root = ["ord_a", "NUMBER", "pending", 100, null, null, "USD", date],
   input = {
     id: "ord_a",
     buyerId: "usr_buyer",
@@ -80,6 +80,33 @@ it("checks live identity and buyer scope, decoding snapshots without current pri
   expect(state.queries[3].params).toEqual(["ord_a", "usr_buyer", 1]);
   expect(state.queries[5].params.slice(-2)).toEqual([20, 20]);
   expect(state.queries.map((q) => q.sql).join("\n")).not.toContain('from "products"');
+});
+it("balances a discounted order against its list amount instead of the charged total", async () => {
+  state.rows = [
+    [],
+    [],
+    [["usr_buyer", "user"]],
+    [["ord_promo", "PROMO", "paid", 900, 1000, 100, "USD", date]],
+    [{ currency: "USD", value: "1000", lines: 1, legacyLines: 0, negative: false }],
+    [["itm_a", "prd_a", 1000, "USD", terms]],
+  ];
+  const result = await repo.report("usr_buyer", "ord_promo", "buyer");
+  expect(result.summary).toMatchObject({ amountMismatch: false, currencyMismatch: false });
+});
+it("still flags lines or totals that do not reconcile on a discounted order", async () => {
+  const report = (totalAmount: number, listAmount: number, lineSum: string) => {
+    state.rows = [
+      [],
+      [],
+      [["usr_buyer", "user"]],
+      [["ord_promo", "PROMO", "paid", totalAmount, listAmount, 100, "USD", date]],
+      [{ currency: "USD", value: lineSum, lines: 1, legacyLines: 0, negative: false }],
+      [["itm_a", "prd_a", Number(lineSum), "USD", terms]],
+    ];
+    return repo.report("usr_buyer", "ord_promo", "buyer");
+  };
+  expect((await report(800, 1000, "1000")).summary.amountMismatch).toBe(true);
+  expect((await report(900, 1000, "990")).summary.amountMismatch).toBe(true);
 });
 it.each(["user", "moderator"])("refuses privileged snapshots to a live %s", async (role) => {
   state.rows = [[], [], [["usr_a", role]]];
