@@ -96,8 +96,8 @@
     "validation": 19
   },
   "scope": "Git-tracked blobs under site/ at source_sha (git ls-tree). Ignores untracked/ignored host files so CI and dirty worktrees match.",
-  "source_sha": "249f4633235cc655a8e94ad854d0a686a73513cc",
+  "source_sha": "ec591dea5b3b794f8554039e95c55a8bb0057321",
   "tests": {
-    "site_tests_files": 1808
+    "site_tests_files": 1809
   }
 }
