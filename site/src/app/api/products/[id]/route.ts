@@ -64,6 +64,8 @@ export async function GET(
         title: product.title,
         slug: product.slug,
         type: product.type,
+        authorId: product.authorId,
+        organizationId: product.organizationId,
         price: product.price,
         currency: product.currency || "USD",
         licenseModel: product.licenseModel,

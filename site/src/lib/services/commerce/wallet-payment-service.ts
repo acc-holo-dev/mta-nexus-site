@@ -9,6 +9,7 @@ import {
   productRepository,
   promoCodeRepository,
   type StaleUnpaidOrderExpiry,
+  sellerAccountForProduct,
   userRepository,
   type WalletOrderRefundResult,
   type WalletOrderSettlementResult,
@@ -629,6 +630,16 @@ export class WalletPaymentService {
       if (!product) throw new AppError("Catalog terms changed", 409, "ORDER_CATALOG_CHANGED");
       return product;
     });
+
+    // Identity precondition: nobody may buy their own listing. This applies the
+    // same seller-account rule as settlement and runs before the pending order
+    // is built, so a rejected checkout leaves no order row behind.
+    const buyerAccountId = walletAccountIdForUser(input.user.id);
+    for (const product of ordered) {
+      if (sellerAccountForProduct(product) === buyerAccountId) {
+        throw new AppError("Buyer cannot purchase own listing", 409, "WALLET_SPEND_INVALID");
+      }
+    }
 
     const first = ordered[0];
     if (!first) throw new AppError("Catalog terms changed", 409, "ORDER_CATALOG_CHANGED");

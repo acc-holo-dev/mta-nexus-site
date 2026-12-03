@@ -35,6 +35,7 @@ import {
   typeSmBoldPrimary,
   typeSmLeadingMuted,
 } from "../../shell/type-shell";
+import { canPayWithWallet } from "../acquire-wallet-eligibility";
 import { formatHistoryAmount } from "../commerce-history-format";
 import { licenseModelLabel } from "../license-model-i18n";
 import { WalletCheckoutButton } from "../wallet-checkout";
@@ -43,6 +44,8 @@ import { RecordedRateEstimate } from "./recorded-rate-estimate";
 
 interface ProductInfo {
   id: string;
+  authorId: string;
+  organizationId: string | null;
   slug: string;
   title: string;
   price: number;
@@ -330,7 +333,12 @@ function AcquireContent({
     );
   }
 
-  const walletPurchase = walletEnabled && product.price > 0;
+  const walletPurchase = canPayWithWallet({
+    walletEnabled,
+    price: product.price,
+    listing: product,
+    actorId,
+  });
   const formattedPrice =
     product.price === 0
       ? copy.free
