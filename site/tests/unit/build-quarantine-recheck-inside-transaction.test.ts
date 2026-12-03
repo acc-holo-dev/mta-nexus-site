@@ -30,7 +30,7 @@ const REPO = readRepoFile("packages/db/src/repositories/builds-lifecycle.ts");
 const SERVICE = readRepoFile("src/lib/services/commerce/product-service.ts");
 const ROUTE = readRepoFile("src/app/api/admin/actions/route.ts");
 
-const HELPER = "export async function assertBuildLifecyclePasswordHash(";
+const HELPER = "async function assertBuildLifecyclePasswordHash(";
 const QUARANTINE = "export async function quarantinePublishedAndRefreshProduct(";
 const RESTORE = "export async function restoreQuarantinedAndRefreshProduct(";
 const RECHECK = "assertBuildLifecyclePasswordHash(tx, audit.actorId, expectedPasswordHash)";

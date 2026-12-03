@@ -129,7 +129,7 @@ export async function retireAndRefreshProduct(
  * transaction that writes, so a password change committed between the handler check and
  * this write cannot authorise the lifecycle mutation with a stale proof.
  */
-export async function assertBuildLifecyclePasswordHash(
+async function assertBuildLifecyclePasswordHash(
   tx: ResourceTransaction,
   actorId: string,
   expectedPasswordHash: string | undefined,
