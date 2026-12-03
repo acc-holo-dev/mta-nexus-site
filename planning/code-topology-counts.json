@@ -42,7 +42,7 @@
       "files": 61
     },
     "resources": {
-      "bytes": 943363,
+      "bytes": 944254,
       "files": 232
     },
     "servers": {
@@ -96,7 +96,7 @@
     "validation": 19
   },
   "scope": "Git-tracked blobs under site/ at source_sha (git ls-tree). Ignores untracked/ignored host files so CI and dirty worktrees match.",
-  "source_sha": "6f2c1cc777f7c520d9d5c60d1585968468a456e2",
+  "source_sha": "7dd813e30026cfb2fe609d3fe0d900c97ef7cdc2",
   "tests": {
     "site_tests_files": 1810
   }
