@@ -1,5 +1,6 @@
 import type { AuditEvent, Build } from "@nexus/domain";
 import {
+  AppError,
   classifyBuildAvailability,
   noticeStoredMessages,
   noticeStoredTitles,
@@ -7,7 +8,14 @@ import {
 } from "@nexus/domain";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db } from "../client";
-import { auditEvents, buildIncidentNotificationDeliveries, builds, products } from "../schema";
+import {
+  auditEvents,
+  buildIncidentNotificationDeliveries,
+  builds,
+  products,
+  users,
+} from "../schema";
+import type { ResourceTransaction } from "../transaction";
 import {
   buildLifecycleNoticeSeed,
   notifyProductManagersWithin,
@@ -116,6 +124,28 @@ export async function retireAndRefreshProduct(
   });
 }
 
+/**
+ * AUD-36: quarantine and restore recheck the staff_action password hash inside the very
+ * transaction that writes, so a password change committed between the handler check and
+ * this write cannot authorise the lifecycle mutation with a stale proof.
+ */
+export async function assertBuildLifecyclePasswordHash(
+  tx: ResourceTransaction,
+  actorId: string,
+  expectedPasswordHash: string | undefined,
+): Promise<void> {
+  if (expectedPasswordHash === undefined) return;
+  const [actor] = await tx
+    .select({ passwordHash: users.passwordHash })
+    .from(users)
+    .where(eq(users.id, actorId))
+    .limit(1)
+    .for("update");
+  if (!actor?.passwordHash || actor.passwordHash !== expectedPasswordHash) {
+    throw new AppError("Current password is incorrect", 401, "FRESH_AUTH_REQUIRED");
+  }
+}
+
 export async function quarantinePublishedAndRefreshProduct(
   id: string,
   actorId: string,
@@ -123,6 +153,8 @@ export async function quarantinePublishedAndRefreshProduct(
   audit: Omit<AuditEvent, "createdAt">,
   currentToken: string,
   options: { notifyAffectedDownloaders?: boolean } = {},
+  /** AUD-36 staff HTTP path supplies this; omitted only for legacy direct callers. */
+  expectedPasswordHash?: string,
 ): Promise<Build | null> {
   return db.transaction(async (tx) => {
     const [target] = await tx
@@ -146,6 +178,7 @@ export async function quarantinePublishedAndRefreshProduct(
       .for("no key update");
     if (!parent) return null;
     await assertBuildModerationAuthority(tx, audit.actorId);
+    await assertBuildLifecyclePasswordHash(tx, audit.actorId, expectedPasswordHash);
     await lockInitiatingSession(tx, audit.actorId, currentToken);
 
     const now = new Date();
@@ -242,6 +275,8 @@ export async function restoreQuarantinedAndRefreshProduct(
   id: string,
   audit: Omit<AuditEvent, "createdAt">,
   currentToken: string,
+  /** AUD-36 staff HTTP path supplies this; omitted only for legacy direct callers. */
+  expectedPasswordHash?: string,
 ): Promise<Build | null> {
   return db.transaction(async (tx) => {
     const [target] = await tx
@@ -265,6 +300,7 @@ export async function restoreQuarantinedAndRefreshProduct(
       .for("no key update");
     if (!parent) return null;
     await assertBuildModerationAuthority(tx, audit.actorId);
+    await assertBuildLifecyclePasswordHash(tx, audit.actorId, expectedPasswordHash);
     await lockInitiatingSession(tx, audit.actorId, currentToken);
 
     const now = new Date();

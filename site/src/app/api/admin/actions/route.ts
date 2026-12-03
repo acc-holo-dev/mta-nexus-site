@@ -231,6 +231,7 @@ export const POST = withBrowserMutation(async (request: NextRequest) => {
             buildId: targetId,
             reason: notes,
             notifyAffectedDownloaders: parsed.data.notifyAffectedDownloaders === true,
+            expectedPasswordHash,
           },
           user,
           token,
@@ -240,6 +241,7 @@ export const POST = withBrowserMutation(async (request: NextRequest) => {
           {
             buildId: targetId,
             reason: notes,
+            expectedPasswordHash,
           },
           user,
           token,

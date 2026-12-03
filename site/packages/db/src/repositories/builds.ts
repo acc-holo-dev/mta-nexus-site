@@ -121,6 +121,7 @@ export class BuildRepository {
     audit: Omit<AuditEvent, "createdAt">,
     currentToken: string,
     options: { notifyAffectedDownloaders?: boolean } = {},
+    expectedPasswordHash?: string,
   ): Promise<Build | null> {
     return buildLifecycle.quarantinePublishedAndRefreshProduct(
       id,
@@ -129,6 +130,7 @@ export class BuildRepository {
       audit,
       currentToken,
       options,
+      expectedPasswordHash,
     );
   }
 
@@ -136,8 +138,14 @@ export class BuildRepository {
     id: string,
     audit: Omit<AuditEvent, "createdAt">,
     currentToken: string,
+    expectedPasswordHash?: string,
   ): Promise<Build | null> {
-    return buildLifecycle.restoreQuarantinedAndRefreshProduct(id, audit, currentToken);
+    return buildLifecycle.restoreQuarantinedAndRefreshProduct(
+      id,
+      audit,
+      currentToken,
+      expectedPasswordHash,
+    );
   }
 
   create(data: Omit<Build, "createdAt">): Promise<Build> {

@@ -607,12 +607,21 @@ export class ProductService {
   }
 
   async quarantineBuild(
-    input: { buildId: string; reason: string; notifyAffectedDownloaders?: boolean },
+    input: {
+      buildId: string;
+      reason: string;
+      notifyAffectedDownloaders?: boolean;
+      /** AUD-36: hash proven at HTTP; rechecked inside the quarantine transaction. */
+      expectedPasswordHash?: string;
+    },
     actor: User,
     currentToken: string,
   ): Promise<Build> {
     if (!can(actor, "admin.moderation")) {
       throw new ForbiddenError("Moderator privilege is required to quarantine builds");
+    }
+    if (!input.expectedPasswordHash) {
+      throw new AppError("Current password is required", 401, "FRESH_AUTH_REQUIRED");
     }
 
     const build = await buildRepository.findById(input.buildId);
@@ -647,6 +656,7 @@ export class ProductService {
       },
       currentToken,
       { notifyAffectedDownloaders },
+      input.expectedPasswordHash,
     );
     if (!quarantined) {
       throw new AppError(
@@ -659,12 +669,20 @@ export class ProductService {
   }
 
   async restoreQuarantinedBuild(
-    input: { buildId: string; reason: string },
+    input: {
+      buildId: string;
+      reason: string;
+      /** AUD-36: hash proven at HTTP; rechecked inside the restore transaction. */
+      expectedPasswordHash?: string;
+    },
     actor: User,
     currentToken: string,
   ): Promise<Build> {
     if (!can(actor, "admin.moderation")) {
       throw new ForbiddenError("Moderator privilege is required to restore quarantined builds");
+    }
+    if (!input.expectedPasswordHash) {
+      throw new AppError("Current password is required", 401, "FRESH_AUTH_REQUIRED");
     }
 
     const build = await buildRepository.findById(input.buildId);
@@ -706,6 +724,7 @@ export class ProductService {
         },
       },
       currentToken,
+      input.expectedPasswordHash,
     );
     if (!restored) {
       throw new AppError(
