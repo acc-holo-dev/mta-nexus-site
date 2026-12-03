@@ -3845,11 +3845,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`322033a49` выровнял счётчик на карточке, `08f6f1139` вынес один `formatBuildSize` в `site/src/lib/build-size.ts`, и им пользуются карточка ресурса, история версий и очередь модерации. `site/tests/unit/aud-build-size.test.ts`: один `fileSizeBytes` даёт одно число и одну единицу, 1025 байт — это `2 KiB` на обоих экранах, нулевой, отрицательный и нецелый размер даёт маркер `unknown`, а не «1 KB». Проверена общая функция, не два живых экрана."
         },
         {
           "id": "AUD-53",
@@ -3966,11 +3966,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`322033a49` убрал из очереди `0.0 MB`, `08f6f1139` перевёл очередь на общий `formatBuildSize` из `site/src/lib/build-size.ts`. `site/tests/unit/aud-build-size.test.ts`: архив меньше 0,05 МиБ показывается в KiB, строка не начинается с `0.0` и не оканчивается на `MB`, а число и единица совпадают с карточкой версии для того же `fileSizeBytes`. Проверена общая функция, DOM очереди не проверялся."
         }
       ]
     },
