@@ -96,7 +96,11 @@ export function criticalStaffAdminFreshAuthAction(
   return null;
 }
 
-/** Build review is the admin/actions path that rechecks the password hash in-txn. */
+/**
+ * Build actions that recheck the password hash in-txn. AUD-36 extends the original
+ * approve/reject set to quarantine/restore, so every build lifecycle mutation proves the
+ * same hash inside its own transaction.
+ */
 export function staffActionRequiresPasswordHashRecheck(
   targetType: string,
   action: string,
@@ -104,7 +108,7 @@ export function staffActionRequiresPasswordHashRecheck(
   return (
     criticalStaffAdminFreshAuthAction(targetType, action) === "staff_action" &&
     targetType === "build" &&
-    (action === "approve" || action === "reject")
+    (action === "approve" || action === "reject" || action === "quarantine" || action === "restore")
   );
 }
 

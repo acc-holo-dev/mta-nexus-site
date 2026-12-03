@@ -150,9 +150,10 @@ async function lockedPromoForOrder(
   return { code: quote.code, discountAmount: quote.discountAmount };
 }
 
-function sellerAccountForProduct(product: {
+/** Canonical seller wallet account for a listing: org-owned listings credit the org. */
+export function sellerAccountForProduct(product: {
   authorId: string;
-  organizationId: string | null;
+  organizationId?: string | null;
 }): string {
   return product.organizationId ? `org:${product.organizationId}` : `user:${product.authorId}`;
 }

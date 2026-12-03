@@ -97,7 +97,9 @@ describe("fresh-auth requirements", () => {
     expect(criticalStaffAdminFreshAuthAction("product", "delete")).toBeNull();
     expect(staffActionRequiresPasswordHashRecheck("build", "approve")).toBe(true);
     expect(staffActionRequiresPasswordHashRecheck("build", "reject")).toBe(true);
-    expect(staffActionRequiresPasswordHashRecheck("build", "quarantine")).toBe(false);
+    // AUD-36: quarantine/restore recheck the same hash inside their transactions.
+    expect(staffActionRequiresPasswordHashRecheck("build", "quarantine")).toBe(true);
+    expect(staffActionRequiresPasswordHashRecheck("build", "restore")).toBe(true);
     expect(staffActionRequiresPasswordHashRecheck("report", "resolve")).toBe(false);
   });
 

@@ -1323,11 +1323,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "РџРµСЂРІРёС‡РЅС‹Р№ РіРІР°СЂРґ РІ `7f1eee835`, С‚РµСЂРјРёРЅР°Р»СЊРЅС‹Р№ вЂ” РІ `c6c065142`. `site/tests/unit/aud-02-repeat-payout.test.ts` (6 С‚РµСЃС‚РѕРІ) РЅР° РјРѕРєРµ `@nexus/db`, СЂРµР°Р»СЊРЅРѕРіРѕ Postgres-СЂР°СѓРЅРґС‚СЂРёРїР° РЅРµС‚. РЎСЂР°РІРЅРµРЅРёРµ `providerEventId` РёР· `7f1eee835` РЅРµ РјРѕРіР»Рѕ СЃСЂР°Р±РѕС‚Р°С‚СЊ (РїРѕР»СЏ РЅРµС‚ РІ РєРѕРЅС‚СЂР°РєС‚Рµ РёРЅС‚РµРЅС‚Р°) Рё Р·Р°РјРµРЅРµРЅРѕ РїСЂРѕРІРµСЂРєРѕР№ СЃС‚Р°С‚СѓСЃР°."
         },
         {
           "id": "AUD-03",
@@ -1365,11 +1365,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`198a594f9`. `site/tests/unit/aud-03-return-path.test.ts` (6 С‚РµСЃС‚РѕРІ) РїР»СЋСЃ СЃСѓС‰РµСЃС‚РІСѓСЋС‰РёР№ `wallet-http.test.ts`. Р”РѕРєР°Р·Р°РЅР° СЃС…РµРјР° `returnPath`; РїСЂРѕРІРµСЂРєР° С‚РѕРіРѕ Р¶Рµ РїРѕР»СЏ РІ `wallet-topup.ts` РІРЅРµ РѕР±Р»Р°СЃС‚Рё РєР°СЂС‚С‹."
         },
         {
           "id": "AUD-04",
@@ -1422,11 +1422,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`18aa2c0a6`. `site/tests/unit/aud-rate-limit.test.ts`: Р¶РёРІРѕРµ РІРµРґСЂРѕ СЃРѕС…СЂР°РЅСЏРµС‚СЃСЏ РїСЂРё РїРµСЂРµРїРѕР»РЅРµРЅРёРё РєР°СЂС‚С‹, РјР°СЂС€СЂСѓС‚С‹ СЂРµС†РµРЅР·РёР№, РІРѕРїСЂРѕСЃРѕРІ Рё Р»РёС†РµРЅР·РёРё РїРѕРєСЂС‹С‚С‹. Р®РЅРёС‚-СЃР»РѕР№, РЅР°РіСЂСѓР·РѕС‡РЅРѕРіРѕ РїСЂРѕРіРѕРЅР° СЂРµР°Р»СЊРЅРѕРіРѕ Р»РёРјРёС‚РµСЂР° РЅРµС‚."
         },
         {
           "id": "AUD-05",
@@ -1461,11 +1461,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`35a6fa607`. `site/tests/unit/aud-05-mta-address.test.ts`: IPv4 Рё IPv4-mapped IPv6 РґР°СЋС‚ РѕРґРЅСѓ РєР°РЅРѕРЅРёС‡РµСЃРєСѓСЋ СЃС‚СЂРѕРєСѓ."
         },
         {
           "id": "AUD-06",
@@ -1566,11 +1566,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`12b8b934a`. Р’РјРµСЃС‚РёРјРѕСЃС‚СЊ СЃР»РѕС‚Р° Рё Р°СѓРґРёС‚ РїРёС€СѓС‚СЃСЏ РѕРґРЅРѕР№ С‚СЂР°РЅР·Р°РєС†РёРµР№, `site/tests/unit/aud-07-ad-audit.test.ts`. Р“РѕРЅРєР° РґРѕРєР°Р·Р°РЅР° СЃС‚СЂСѓРєС‚СѓСЂРЅРѕ (РїРѕСЂСЏРґРѕРє Рё Р±Р»РѕРєРёСЂРѕРІРєР° РІРЅСѓС‚СЂРё С‚СЂР°РЅР·Р°РєС†РёРё), РґРІСѓРјСЏ СЂРµР°Р»СЊРЅС‹РјРё СЃРѕРµРґРёРЅРµРЅРёСЏРјРё Postgres РЅРµ РїСЂРѕРІРµСЂСЏР»Р°СЃСЊ."
         },
         {
           "id": "AUD-08",
@@ -1654,11 +1654,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`297c0b76f`. `site/tests/unit/aud-09-client-isolation.test.ts` (5 С‚РµСЃС‚РѕРІ, РІРєР»СЋС‡Р°СЏ СЂРµР°Р»СЊРЅС‹Р№ РїСЂРѕРіРѕРЅ depcruise РЅР° С„РёРєСЃС‚СѓСЂРµ). Р Р°СЃС€РёСЂРµРЅРѕ С‚РѕР»СЊРєРѕ РїСЂР°РІРёР»Рѕ `accounts`, РІСЃРµ 11 РїСЂР°РІРёР» РїСЂРѕРІРµСЂРµРЅС‹ РїСЂРѕР±РѕР№. Р’РµС‚РєР° `features/вЂ¦|lib/вЂ¦` РІРЅСѓС‚СЂРё allowlist СЃРµР№С‡Р°СЃ РёРЅРµСЂС‚РЅР° (РїСѓСЃС‚Р°СЏ Р°Р»СЊС‚РµСЂРЅР°С‚РёРІР° РёР·-Р·Р° `||`) вЂ” РѕС‚РґРµР»СЊРЅРѕРµ СЂРµС€РµРЅРёРµ, РІ РєР°СЂС‚Сѓ РЅРµ РІС…РѕРґРёС‚."
         },
         {
           "id": "AUD-10",
@@ -1695,11 +1695,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`8acf2ac23`. `site/tests/unit/aud-config.test.ts`: С‚СЂРё loopback-origin РїР°РґР°СЋС‚ РІ production."
         },
         {
           "id": "AUD-11",
@@ -1736,11 +1736,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`8acf2ac23`. `site/tests/unit/aud-config.test.ts`: SMTP Р±РµР· `SMTP_FROM` РїР°РґР°РµС‚ РІ production."
         },
         {
           "id": "AUD-12",
@@ -1786,11 +1786,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`061caff21`. `site/tests/unit/aud-12-view-count.test.ts`: GET РЅРµ СѓРІРµР»РёС‡РёРІР°РµС‚ `viewCount`, СЃРѕСЃРµРґРЅРёР№ comments-РїСѓС‚СЊ СЃС‡С‘С‚С‡РёРє РЅРµ С‚СЂРѕРіР°РµС‚."
         },
         {
           "id": "AUD-13",
@@ -1932,11 +1932,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`8acf2ac23`. `site/tests/unit/aud-config.test.ts`: РїСЂРѕР±РµР»СЊРЅС‹Рµ `DATABASE_URL` Рё `AUTH_SECRET` РїР°РґР°СЋС‚ РІ production."
         },
         {
           "id": "AUD-16",
@@ -1980,11 +1980,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`963e3712d`. `site/tests/unit/aud-comments.test.ts` С„РёРєСЃРёСЂСѓРµС‚ `actorType: \"moderator\"` РґР»СЏ РјРѕРґРµСЂР°С‚РѕСЂР° Рё `admin` С‚РѕР»СЊРєРѕ РґР»СЏ Р°РґРјРёРЅСЃРєРѕРіРѕ Р°РєС‚РѕСЂР°."
         },
         {
           "id": "AUD-17",
@@ -2108,11 +2108,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`7b82df44d`. Р’ `site/tests/unit/j4-upload-integrated-safety.test.ts` РґРѕР±Р°РІР»РµРЅ РєРµР№СЃ `quarantined` + `scanStatus: \"clean\"` в†’ РѕС‚РєР°Р·."
         },
         {
           "id": "AUD-20",
@@ -2149,11 +2149,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`7b82df44d`. `site/tests/database/security-hardening.test.ts`: РѕС‚РґРµР»СЊРЅС‹Рµ РІС‹Р·РѕРІС‹ РґР»СЏ РЅРµРѕРїР»Р°С‡РµРЅРЅРѕРіРѕ РїРѕРєСѓРїР°С‚РµР»СЏ, Р°РІС‚РѕСЂР° СЃРІРѕРµРіРѕ СЂРµСЃСѓСЂСЃР° Рё РїРѕРІС‚РѕСЂРЅРѕРіРѕ СЃРѕС…СЂР°РЅРµРЅРёСЏ РѕС‚Р·С‹РІР°."
         },
         {
           "id": "AUD-21",
@@ -2199,11 +2199,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`7b82df44d`. `site/tests/database/security-hardening.test.ts`: СЃР°РјРѕРїРѕРґРїРёСЃРєР° Рё РїРѕРґРїРёСЃРєР° РЅР° РѕС‚СЃСѓС‚СЃС‚РІСѓСЋС‰РёР№ `targetId` РѕС‚РІРµСЂРіР°СЋС‚СЃСЏ."
         },
         {
           "id": "AUD-22",
@@ -2249,11 +2249,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`7b82df44d`. `site/tests/database/security-hardening.test.ts`: GET download РїСЂРё РїСѓСЃС‚РѕРј СЃРїРёСЃРєРµ СЃР±РѕСЂРѕРє Рё РїРѕСЃР»Рµ РЅРµРѕРїСѓР±Р»РёРєРѕРІР°РЅРЅРѕР№ СЃР±РѕСЂРєРё."
         },
         {
           "id": "AUD-23",
@@ -2290,11 +2290,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`7b82df44d`. `site/tests/database/security-hardening.test.ts`: pending-Р·Р°РєР°Р· Р°РІС‚РѕСЂР° РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚ РІ `listSalesBySeller`."
         },
         {
           "id": "AUD-24",
@@ -2331,11 +2331,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`3ba738bda`. `site/tests/database/public-platform-journeys.test.ts`: СѓРІРµРґРѕРјР»РµРЅРёРµ СЃРѕР·РґР°С‘С‚СЃСЏ РїСѓС‚С‘Рј РїРѕРґРїРёСЃРєРё, Р±РµР· РїСЂСЏРјРѕРіРѕ `notificationRepository.create`."
         },
         {
           "id": "AUD-25",
@@ -2372,11 +2372,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`3ba738bda`. `site/tests/database/public-platform-journeys.test.ts`: РѕС‚РєР°Р· Р±РµР· claim Рё С‡С‚РµРЅРёРµ С„Р»Р°РіР° РёР· СЃРѕС…СЂР°РЅС‘РЅРЅРѕР№ СЃС‚СЂРѕРєРё."
         },
         {
           "id": "AUD-26",
@@ -2413,11 +2413,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`9fe75112c`. `site/tests/database/build-upload-recovery-authorization.test.ts`: РЅР°СЃС‚РѕСЏС‰РёР№ `assertCanReleaseBuild` РѕС‚РєР°Р·С‹РІР°РµС‚ РґРѕ `findExactPendingRetry`."
         },
         {
           "id": "AUD-27",
@@ -2509,11 +2509,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`963e3712d`. РџСЂР°РІРєР° Рё СѓРґР°Р»РµРЅРёРµ РєРѕРјРјРµРЅС‚Р°СЂРёСЏ Р±Р»РѕРєРёСЂСѓСЋС‚ СЃРµСЃСЃРёСЋ, Р°СѓРґРёС‚ РїРёС€РµС‚СЃСЏ РІ С‚РѕР№ Р¶Рµ С‚СЂР°РЅР·Р°РєС†РёРё; `site/tests/unit/aud-comments.test.ts`. РћС‚Р·С‹РІ СЃРµСЃСЃРёРё РїСЂРѕРІРµСЂРµРЅ СЃС‚СЂСѓРєС‚СѓСЂРЅРѕ, Р±РµР· РґРІСѓС… СЂРµР°Р»СЊРЅС‹С… СЃРѕРµРґРёРЅРµРЅРёР№ Postgres."
         },
         {
           "id": "AUD-29",
@@ -2600,11 +2600,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`697417113`. `site/tests/unit/aud-30-collection-lock.test.ts`: СЃС‚СЂРѕРєРё СЃРѕСЃС‚Р°РІР° Р±РµСЂСѓС‚СЃСЏ `FOR UPDATE` РІ РїРѕСЂСЏРґРєРµ `productId` РІ `prepare`, РґРѕ Р±Р»РѕРєРёСЂРѕРІРєРё СЃРµСЃСЃРёРё. Р РµР°Р»СЊРЅРѕРіРѕ Postgres РЅРµС‚."
         },
         {
           "id": "AUD-31",
@@ -2803,11 +2803,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`f8c69d84a`. `site/tests/unit/aud-auth-return.test.ts`: `/..//evil.com`, `/%2e%2e//evil.com`, `/.%2e//evil.com`, `/foo/..//evil.com/phish?x=1` РґР°СЋС‚ `null`, Р° СЂР°Р·СЂРµС€РµРЅРёРµ РїСѓС‚Рё вЂ” `/workspace`."
         },
         {
           "id": "AUD-35",
@@ -2931,11 +2931,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`cc239b6d5`. Р“РѕРЅРєРё РЅР° СЂРµР°Р»СЊРЅРѕРј Postgres РЅРµС‚ (Docker РЅРµРґРѕСЃС‚СѓРїРµРЅ); `build-quarantine.integration.test.ts` РІС‹Р·С‹РІР°РµС‚ СЂРµРїРѕР·РёС‚РѕСЂРёР№ Р±РµР· С…РµС€Р° Рё РЅРµ РїСЂРѕРіРѕРЅСЏР»СЃСЏ."
         },
         {
           "id": "AUD-37",
@@ -3045,11 +3045,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`f8c69d84a`. `site/tests/unit/aud-auth-return.test.ts`: СЂСѓСЃСЃРєР°СЏ РєРѕРїРёСЏ РѕС€РёР±РѕРє РЅРµ СЃРѕРґРµСЂР¶РёС‚ Р°РЅРіР»РёР№СЃРєРёС… С„СЂР°Р· Zod, РѕС‚РґРµР»СЊРЅРѕ РґР»СЏ С„РѕСЂРјС‹ РІС…РѕРґР° Рё СЂРµРіРёСЃС‚СЂР°С†РёРё."
         },
         {
           "id": "AUD-39",
@@ -3103,11 +3103,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`5b293af95`. РњРѕРє/СЋРЅРёС‚-СЃР»РѕР№, 15 СЃС„РѕРєСѓСЃРёСЂРѕРІР°РЅРЅС‹С… С‚РµСЃС‚РѕРІ; СЂРµР°Р»СЊРЅРѕР№ Р‘Р” Рё СЂРµРЅРґРµСЂ-РїСЂРѕРІРµСЂРєРё UI РЅРµС‚."
         },
         {
           "id": "AUD-40",
@@ -3161,11 +3161,11 @@
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW.",
             "Исправление кода кошелька не включает NEXUS_WALLET_ENGINE и не разрешает реальные выплаты."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011", "NX-015"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`57054b6cb`. `site/tests/unit/aud-40-self-purchase.test.ts` (6 С‚РµСЃС‚РѕРІ) Рё `acquire-auth-return.test.tsx`. Postgres РЅРµРґРѕСЃС‚СѓРїРµРЅ, РїРѕСЌС‚РѕРјСѓ РѕС‚СЃСѓС‚СЃС‚РІРёРµ pending-Р·Р°РєР°Р·Р° РґРѕРєР°Р·Р°РЅРѕ РЅСѓР»РµРІС‹Рј С‡РёСЃР»РѕРј РІС‹Р·РѕРІРѕРІ `orders.create` Рё РїРѕСЂСЏРґРєРѕРј РІ РёСЃС…РѕРґРЅРёРєРµ; Р±СЂР°СѓР·РµСЂРЅРѕР№ РїСЂРѕРІРµСЂРєРё РєРЅРѕРїРєРё РЅРµС‚."
         },
         {
           "id": "AUD-41",
@@ -3420,11 +3420,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-03",
+          "execution_notes": "`18aa2c0a6`. `site/tests/unit/aud-rate-limit.test.ts`: ip `unknown` СЂР°СЃС…РѕРґСѓРµС‚ Р»РёРјРёС‚ РЅР° С‡РµС‚С‹СЂС‘С… GET Рё РЅР° РїСЂРѕРІРµСЂРєРµ Р»РёС†РµРЅР·РёРё, РёСЃС‡РµСЂРїР°РЅРёРµ РѕС‚РІРµС‡Р°РµС‚ 429."
         },
         {
           "id": "AUD-45",

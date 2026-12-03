@@ -56,7 +56,11 @@ describe("acquire guest auth return (FLOW-01)", () => {
     const route = read("site/src/app/acquire/page.tsx");
     expect(page).toContain("WalletCheckoutButton");
     expect(page).toContain('data-acquire-intent="wallet"');
-    expect(page).toContain("walletEnabled && product.price > 0");
+    // The engine flag and paid price now gate the wallet CTA through the shared
+    // eligibility predicate, which also hides it from the listing's own seller (AUD-40).
+    expect(page).toContain("canPayWithWallet({\n");
+    expect(page).toContain("walletEnabled,");
+    expect(page).toContain("price: product.price,");
     expect(page).toContain("copy.paidDisabled");
     expect(screen).toContain("isWalletEngineEnabled");
     expect(screen).toContain("authService.getSession");

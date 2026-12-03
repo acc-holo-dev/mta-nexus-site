@@ -25,6 +25,8 @@ vi.mock("@nexus/security", () => ({
 
 import { ProductService } from "../../src/lib/services/commerce/product-service";
 
+const staffPasswordHash = "hash_mod";
+
 const moderator = {
   id: "usr_mod",
   username: "moderator",
@@ -74,7 +76,7 @@ describe("build quarantine service behavior", () => {
 
     await expect(
       service.quarantineBuild(
-        { buildId: "bld_1", reason: "Investigation" },
+        { buildId: "bld_1", reason: "Investigation", expectedPasswordHash: staffPasswordHash },
         moderator,
         "staff-session",
       ),
@@ -87,7 +89,7 @@ describe("build quarantine service behavior", () => {
 
     await expect(
       service.quarantineBuild(
-        { buildId: "bld_1", reason: "Investigation" },
+        { buildId: "bld_1", reason: "Investigation", expectedPasswordHash: staffPasswordHash },
         moderator,
         "staff-session",
       ),
@@ -103,7 +105,7 @@ describe("build quarantine service behavior", () => {
 
     await expect(
       service.quarantineBuild(
-        { buildId: "bld_1", reason: "Investigation" },
+        { buildId: "bld_1", reason: "Investigation", expectedPasswordHash: staffPasswordHash },
         moderator,
         "staff-session",
       ),
@@ -115,7 +117,12 @@ describe("build quarantine service behavior", () => {
 
   it("passes SEC-002 downloader notify opt-in into the quarantine transaction", async () => {
     await service.quarantineBuild(
-      { buildId: "bld_1", reason: "Confirmed malware", notifyAffectedDownloaders: true },
+      {
+        buildId: "bld_1",
+        reason: "Confirmed malware",
+        notifyAffectedDownloaders: true,
+        expectedPasswordHash: staffPasswordHash,
+      },
       moderator,
       "staff-session",
     );
@@ -129,12 +136,13 @@ describe("build quarantine service behavior", () => {
       }),
       "staff-session",
       { notifyAffectedDownloaders: true },
+      staffPasswordHash,
     );
   });
 
   it("does not invent SEC-002 fanout when notify opt-in is omitted", async () => {
     await service.quarantineBuild(
-      { buildId: "bld_1", reason: "Investigation" },
+      { buildId: "bld_1", reason: "Investigation", expectedPasswordHash: staffPasswordHash },
       moderator,
       "staff-session",
     );
@@ -147,6 +155,7 @@ describe("build quarantine service behavior", () => {
       }),
       "staff-session",
       { notifyAffectedDownloaders: false },
+      staffPasswordHash,
     );
   });
 
@@ -155,7 +164,7 @@ describe("build quarantine service behavior", () => {
 
     await expect(
       service.restoreQuarantinedBuild(
-        { buildId: "bld_1", reason: "Cleared" },
+        { buildId: "bld_1", reason: "Cleared", expectedPasswordHash: staffPasswordHash },
         moderator,
         "staff-session",
       ),
@@ -181,7 +190,7 @@ describe("build quarantine service behavior", () => {
 
     await expect(
       service.restoreQuarantinedBuild(
-        { buildId: "bld_1", reason: "Cleared" },
+        { buildId: "bld_1", reason: "Cleared", expectedPasswordHash: staffPasswordHash },
         moderator,
         "staff-session",
       ),
@@ -204,7 +213,7 @@ describe("build quarantine service behavior", () => {
 
     await expect(
       service.restoreQuarantinedBuild(
-        { buildId: "bld_1", reason: "Cleared" },
+        { buildId: "bld_1", reason: "Cleared", expectedPasswordHash: staffPasswordHash },
         moderator,
         "staff-session",
       ),
@@ -218,6 +227,37 @@ describe("build quarantine service behavior", () => {
         }),
       }),
       "staff-session",
+      staffPasswordHash,
     );
+  });
+
+  it("rejects quarantine without the staff password hash before any write", async () => {
+    await expect(
+      service.quarantineBuild(
+        { buildId: "bld_1", reason: "Investigation" },
+        moderator,
+        "staff-session",
+      ),
+    ).rejects.toMatchObject({
+      statusCode: 401,
+      code: "FRESH_AUTH_REQUIRED",
+    });
+    expect(mocks.findBuild).not.toHaveBeenCalled();
+    expect(mocks.quarantine).not.toHaveBeenCalled();
+  });
+
+  it("rejects quarantine restore without the staff password hash before any write", async () => {
+    await expect(
+      service.restoreQuarantinedBuild(
+        { buildId: "bld_1", reason: "Cleared" },
+        moderator,
+        "staff-session",
+      ),
+    ).rejects.toMatchObject({
+      statusCode: 401,
+      code: "FRESH_AUTH_REQUIRED",
+    });
+    expect(mocks.findBuild).not.toHaveBeenCalled();
+    expect(mocks.restore).not.toHaveBeenCalled();
   });
 });

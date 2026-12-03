@@ -14,8 +14,8 @@
       "files": 92
     },
     "commerce": {
-      "bytes": 882131,
-      "files": 208
+      "bytes": 883356,
+      "files": 209
     },
     "community": {
       "bytes": 647114,
@@ -83,7 +83,7 @@
     "root_files": 0,
     "root_prefix_hotspots": [],
     "services_root_files": 0,
-    "tree_bytes": 647700,
+    "tree_bytes": 649151,
     "tree_files": 132
   },
   "packages_src_files": {
@@ -96,8 +96,8 @@
     "validation": 19
   },
   "scope": "Git-tracked blobs under site/ at source_sha (git ls-tree). Ignores untracked/ignored host files so CI and dirty worktrees match.",
-  "source_sha": "73c061a57bb9037f4c2ccc7590b092db45765ab9",
+  "source_sha": "249f4633235cc655a8e94ad854d0a686a73513cc",
   "tests": {
-    "site_tests_files": 1803
+    "site_tests_files": 1808
   }
 }

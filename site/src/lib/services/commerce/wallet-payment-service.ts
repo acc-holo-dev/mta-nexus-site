@@ -9,6 +9,7 @@ import {
   productRepository,
   promoCodeRepository,
   type StaleUnpaidOrderExpiry,
+  sellerAccountForProduct,
   userRepository,
   type WalletOrderRefundResult,
   type WalletOrderSettlementResult,
@@ -449,7 +450,7 @@ export class WalletPaymentService {
       });
       return {
         intent: result.intent,
-        entries: result.entries ?? credited.entries,
+        entries: result.entries,
         kind: event.kind,
       };
     }
@@ -475,6 +476,12 @@ export class WalletPaymentService {
       throw new AppError("Withdrawal intent not found", 404, "WITHDRAWAL_NOT_FOUND");
     }
     if (event.kind === "payout_failed") {
+      // A failed withdrawal intent is terminal: the money already left escrow.
+      // The domain posting builder rejects a non-awaiting intent, so a
+      // redelivered failure must be answered here instead of posting again.
+      if (stored.status === "failed") {
+        return { intent: stored, entries: null, kind: event.kind };
+      }
       const entries = buildVerifiedWithdrawalRefundPosting({
         intent: stored,
         event,
@@ -487,7 +494,7 @@ export class WalletPaymentService {
         settleLedgerBatchId: `wwd_fail_${stored.id}`,
         entries,
       });
-      return { intent: result.intent, entries: result.entries ?? entries, kind: event.kind };
+      return { intent: result.intent, entries: result.entries, kind: event.kind };
     }
     if (stored.status === "succeeded") {
       return { intent: stored, entries: null, kind: event.kind };
@@ -504,7 +511,7 @@ export class WalletPaymentService {
       settleLedgerBatchId: `wwd_pay_${stored.id}`,
       entries,
     });
-    return { intent: result.intent, entries: result.entries ?? entries, kind: event.kind };
+    return { intent: result.intent, entries: result.entries, kind: event.kind };
   }
 
   spendFromWallet(input: {
@@ -623,6 +630,16 @@ export class WalletPaymentService {
       if (!product) throw new AppError("Catalog terms changed", 409, "ORDER_CATALOG_CHANGED");
       return product;
     });
+
+    // Identity precondition: nobody may buy their own listing. This applies the
+    // same seller-account rule as settlement and runs before the pending order
+    // is built, so a rejected checkout leaves no order row behind.
+    const buyerAccountId = walletAccountIdForUser(input.user.id);
+    for (const product of ordered) {
+      if (sellerAccountForProduct(product) === buyerAccountId) {
+        throw new AppError("Buyer cannot purchase own listing", 409, "WALLET_SPEND_INVALID");
+      }
+    }
 
     const first = ordered[0];
     if (!first) throw new AppError("Catalog terms changed", 409, "ORDER_CATALOG_CHANGED");

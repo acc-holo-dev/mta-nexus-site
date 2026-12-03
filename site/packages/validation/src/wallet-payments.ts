@@ -6,14 +6,40 @@ const currency = z.enum(WALLET_CURRENCIES);
 const idempotencyKey = z
   .string()
   .regex(/^[A-Za-z0-9_-]{8,128}$/u, "Idempotency key must be 8–128 URL-safe characters");
+const RETURN_PATH_ORIGIN = "https://nexus.invalid";
+
+// The URL parser strips tabs, newlines and other C0 controls instead of
+// encoding them, so a value like "/\t/evil.example" would resolve to the
+// foreign origin "https://evil.example". Reject them before parsing.
+function hasControlCharacter(value: string): boolean {
+  for (const character of value) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+// The URL parser drops tabs, carriage returns and newlines while resolving a
+// relative path, so "/\t/evil.example" would otherwise normalize into the
+// protocol-relative "//evil.example". Control characters are rejected outright
+// and the resolved origin is compared against the fixed local origin, which
+// also catches dot-segment collapses such as "/..//evil.example".
+function isSameOriginReturnPath(value: string): boolean {
+  if (!value.startsWith("/") || value.includes("\\")) return false;
+  if (hasControlCharacter(value)) return false;
+  try {
+    const url = new URL(value, RETURN_PATH_ORIGIN);
+    return url.origin === RETURN_PATH_ORIGIN && !url.pathname.startsWith("//");
+  } catch {
+    return false;
+  }
+}
+
 const returnPath = z
   .string()
   .min(1)
   .max(512)
-  .refine(
-    (value) => value.startsWith("/") && !value.startsWith("//") && !value.includes("\\"),
-    "Return path must be a same-origin absolute path",
-  );
+  .refine(isSameOriginReturnPath, "Return path must be a same-origin absolute path");
 
 const organizationId = z
   .string()
