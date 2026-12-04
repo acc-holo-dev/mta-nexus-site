@@ -3688,11 +3688,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-04",
+          "execution_notes": "Приёмка воспроизведена на 844047cf1. Исправление выпущено в 322033a49: сбой запроса больше не рисует EmptyState, а пустой разобранный `items` остаётся пустым состоянием. Отказ и соседний успешный путь различает тест site/tests/unit/aud-49-license-runtime-honesty.test.tsx: при ошибке ровно один ErrorState и ни одного EmptyState, при пустом `items` ровно один EmptyState, при заполненном ответе нет ни того, ни другого и виден выбор сборки. Проверка идёт на смонтированном дереве компонентов и не требует production deploy; браузерный прогон и живой API не проверялись."
         },
         {
           "id": "AUD-50",
@@ -3745,11 +3745,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-04",
+          "execution_notes": "Приёмка воспроизведена на 844047cf1. Первая половина исправлена в 322033a49: при ложном `hasMore` и без фокуса число равно `page.items.length`. Вторая половина исправлена в 9721cd8dd: без поиска и без фокуса заголовок сохраняет счётчик статьи, раньше та же строка обнуляла его при перезагрузке без фильтра. Обе половины проверяет тест site/tests/unit/aud-50-discussion-count-interaction.test.tsx на смонтированном дереве; каждая из двух мутаций ветки валит ровно одно утверждение. Проверка не требует production deploy; браузерный прогон не выполнялся."
         },
         {
           "id": "AUD-51",
