@@ -306,7 +306,9 @@ export function ContentDiscussion({
             : parsed.data.items,
       }));
       if (!older && !focusId)
-        setDisplayCount(query && !parsed.data.hasMore ? parsed.data.items.length : null);
+        // A filtered page counts what it matched; an unfiltered reload keeps the
+        // server comment count instead of blanking the heading.
+        setDisplayCount(query ? (parsed.data.hasMore ? null : parsed.data.items.length) : count);
       return true;
     } catch (caught) {
       if (alive.current && !controller.signal.aborted) {

@@ -11,9 +11,9 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDictionary, type Locale } from "../../../lib/i18n";
+import { getDictionary } from "../../../lib/i18n";
+import { formatBuildSize } from "../../../lib/i18n/build-size";
 import { getRequestLocale } from "../../../lib/i18n/server";
-import { unknownMarker } from "../../../lib/i18n/unknown";
 import { authService } from "../../../lib/services/accounts/auth-service";
 import { commerceService } from "../../../lib/services/commerce/commerce-service";
 import { productService } from "../../../lib/services/commerce/product-service";
@@ -71,12 +71,6 @@ import { getResourceCommerceCopy } from "../resource-commerce-i18n";
 import { safeResourceImageUrl } from "../resource-image-url";
 import { resourceReleaseWatchesCopy } from "../resource-release-watches-i18n";
 import { resourceReviewCopy } from "../resource-review-i18n";
-
-function formatFileSize(bytes: number, locale: Locale): string {
-  if (!Number.isSafeInteger(bytes) || bytes <= 0) return unknownMarker(locale);
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.ceil(bytes / 1024))} KiB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
-}
 
 function formatScanStatus(
   status: string,
@@ -719,7 +713,7 @@ export async function ProductDetailPage({
                       </span>
                       <span>
                         {copy.size}:{" "}
-                        {formatFileSize(build.fileSizeBytes, locale === "ru" ? "ru" : "en")}
+                        {formatBuildSize(build.fileSizeBytes, locale === "ru" ? "ru" : "en")}
                       </span>
                       <span>
                         {copy.mtaVersion}:{" "}

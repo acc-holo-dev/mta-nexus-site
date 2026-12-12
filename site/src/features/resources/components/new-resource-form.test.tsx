@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PRODUCT_TYPES } from "@nexus/domain";
+import { MTA_VERSION_PATTERN } from "@nexus/validation";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { getDictionary } from "../../../lib/i18n";
@@ -43,6 +44,38 @@ it.each(["en", "ru"] as const)("renders localized build constraints in %s", (loc
   expect(html).toContain("min-h-11");
   expect(html).toContain("min-w-0");
   expect(html).toContain("overflow-x-clip");
+});
+
+const MTA_TARGET_PATTERN = String.raw`1\.[0-9]+(\.[0-9]+)?(-[0-9]+(\.[0-9]+){1,2})?`;
+
+it("accepts exactly the MTA versions the shared validator accepts", () => {
+  const html = renderToStaticMarkup(<NewResourceForm actorId="author" />);
+  expect(html).toContain(`pattern="${MTA_TARGET_PATTERN}"`);
+
+  const form = new RegExp(`^(?:${MTA_TARGET_PATTERN})$`, "u");
+  const samples = [
+    "1.6",
+    "1.6.0",
+    "1.6.0-9",
+    "1.6.0-9.22279",
+    "1.6.0-9.22279.0",
+    "2.0",
+    "1",
+    "1.6.0-",
+    "1.6.0-9-",
+    "1.6.0-9.22279.0.1",
+    "1.6.0.1",
+    "v1.6.0",
+    " 1.6.0",
+    "1.6.0-9.22279.0x",
+    "",
+  ];
+  for (const sample of samples) {
+    expect(form.test(sample), sample).toBe(MTA_VERSION_PATTERN.test(sample));
+  }
+
+  expect(form.test("1.6.0-9.22279.0")).toBe(true);
+  expect(form.test("2.0")).toBe(false);
 });
 
 it("locks new resource form honesty to ErrorState without ad-hoc alerts", () => {
