@@ -174,7 +174,12 @@ export function ContentDiscussion({
     Boolean(composeBootstrap.pendingIntent && actorId),
   );
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const initialCountIsCurrent = useRef(true);
   const path = `/api/content/${encodeURIComponent(slug)}/comments`;
+  function invalidateInitialCount() {
+    initialCountIsCurrent.current = false;
+    setDisplayCount(null);
+  }
   function persistComposeDraft(nextText = text, nextReply = reply) {
     const normalized = nextText.trimEnd();
     if (normalized.length < 1) {
@@ -305,10 +310,11 @@ export function ContentDiscussion({
               ].slice(-200)
             : parsed.data.items,
       }));
-      if (!older && !focusId)
-        // A filtered page counts what it matched; an unfiltered reload keeps the
-        // server comment count instead of blanking the heading.
-        setDisplayCount(query ? (parsed.data.hasMore ? null : parsed.data.items.length) : count);
+      if (!older && !focusId) {
+        // The list has no authoritative total. Do not revive the server snapshot after a write.
+        const total = initialCountIsCurrent.current ? count : null;
+        setDisplayCount(query ? (parsed.data.hasMore ? null : parsed.data.items.length) : total);
+      }
       return true;
     } catch (caught) {
       if (alive.current && !controller.signal.aborted) {
@@ -390,7 +396,7 @@ export function ContentDiscussion({
       setReply(null);
       setDraftRestoreNotice(false);
       setPublished(true);
-      setDisplayCount(null);
+      invalidateInitialCount();
       // Saved state is independent from a subsequent read failure.
       await load(false, "");
     } catch (caught) {
@@ -747,7 +753,7 @@ export function ContentDiscussion({
                         : current,
                     );
                     if (value === undefined) {
-                      setDisplayCount(null);
+                      invalidateInitialCount();
                       if (reply?.id === comment.id) setReply(null);
                     }
                     setManagementSuccess(
