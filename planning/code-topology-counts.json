@@ -10,7 +10,7 @@
   },
   "features": {
     "accounts": {
-      "bytes": 244993,
+      "bytes": 245695,
       "files": 92
     },
     "commerce": {
@@ -18,7 +18,7 @@
       "files": 209
     },
     "community": {
-      "bytes": 647269,
+      "bytes": 647461,
       "files": 155
     },
     "discovery": {
@@ -42,7 +42,7 @@
       "files": 61
     },
     "resources": {
-      "bytes": 944254,
+      "bytes": 944369,
       "files": 232
     },
     "servers": {
@@ -83,7 +83,7 @@
     "root_files": 0,
     "root_prefix_hotspots": [],
     "services_root_files": 0,
-    "tree_bytes": 649756,
+    "tree_bytes": 650065,
     "tree_files": 133
   },
   "packages_src_files": {
@@ -96,7 +96,7 @@
     "validation": 19
   },
   "scope": "Git-tracked blobs under site/ at source_sha (git ls-tree). Ignores untracked/ignored host files so CI and dirty worktrees match.",
-  "source_sha": "ae4da3f5312a05314851e085781479c564791117",
+  "source_sha": "3bc376f5e0790be621fae42f109486d8abbf5ce0",
   "tests": {
     "site_tests_files": 1813
   }

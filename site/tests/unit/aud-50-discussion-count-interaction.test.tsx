@@ -1,7 +1,12 @@
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ slots: [] as unknown[], cursor: 0, fetch: vi.fn() }));
+const h = vi.hoisted(() => ({
+  slots: [] as unknown[],
+  cursor: 0,
+  fetch: vi.fn(),
+  submitComment: vi.fn(),
+}));
 
 vi.mock("react", async (original) => ({
   ...(await original<typeof import("react")>()),
@@ -27,15 +32,29 @@ vi.mock("react", async (original) => ({
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/content/nexus-site" }));
 
+vi.mock("../../src/features/community/content-comment-client", async (original) => ({
+  ...(await original<typeof import("../../src/features/community/content-comment-client")>()),
+  submitContentCommentRequest: h.submitComment,
+}));
+
+vi.mock("../../src/features/community/discussion-compose-draft", () => ({
+  clearDiscussionComposeDraft: vi.fn(),
+  readDiscussionComposeDraft: vi.fn(),
+  writeDiscussionComposeDraft: vi.fn(() => true),
+}));
+
 import { ContentDiscussion } from "../../src/features/community/components/content-discussion";
+import { DiscussionCommentActions } from "../../src/features/community/components/discussion-comment-actions";
 import { getDiscussionCopy } from "../../src/features/community/content-discussion-copy";
 
 type Element = ReactElement<Record<string, unknown>>;
 
 /** Slots follow the hook declaration order of `content-discussion.tsx`. */
 const PAGE = 0;
+const LOADING = 1;
 const SEARCH = 3;
 const ACTIVE_QUERY = 7;
+const COMPOSE_TEXT = 15;
 const DISPLAY_COUNT = 19;
 
 const copy = getDiscussionCopy("en");
@@ -98,14 +117,15 @@ function nodes(n: ReactNode): Element[] {
   return [e, ...nodes(e.props.children as ReactNode)];
 }
 
-function render() {
+function render(count = initialCount, viewer?: { id: string; canModerate: boolean }) {
   h.cursor = 0;
   return nodes(
     ContentDiscussion({
       slug: "nexus-site",
       contentId: "cnt_a",
       locale: "en",
-      count: initialCount,
+      count,
+      viewer,
       initial: pageData(2, true) as never,
     }),
   );
@@ -158,4 +178,46 @@ it("keeps the server comment count for an unfiltered page", async () => {
   const { slots } = await search("", pageData(3));
   expect(slots[DISPLAY_COUNT]).toBe(initialCount);
   expect(slots[PAGE]).toMatchObject({ hasMore: false });
+});
+
+it("does not restore the page-rendered zero after publishing the first comment", async () => {
+  h.slots[PAGE] = pageData(0);
+  h.slots[DISPLAY_COUNT] = 0;
+  h.slots[COMPOSE_TEXT] = "First comment";
+  h.submitComment.mockResolvedValue(undefined);
+  h.fetch.mockResolvedValue(new Response(JSON.stringify(pageData(1)), { status: 200 }));
+
+  const viewer = { id: "usr_a", canModerate: false };
+  const form = render(0, viewer).find((node) => node.type === "form" && "aria-busy" in node.props);
+  if (!form) throw new Error("Missing comment composer");
+  const submit = form.props.onSubmit as (event: { preventDefault: () => void }) => Promise<void>;
+  await submit({ preventDefault: () => undefined });
+
+  expect(h.submitComment).toHaveBeenCalledOnce();
+  expect(h.slots[PAGE]).toMatchObject({ items: [comment("c1")] });
+  expect(heading(render(0, viewer))?.props.children).not.toContain(" (0)");
+  expect(h.slots[DISPLAY_COUNT]).toBeNull();
+});
+
+it("keeps the original total invalid after removal and an unfiltered search", async () => {
+  h.slots[PAGE] = { ...pageData(1), items: [{ ...comment("c1"), revision: "r1" }] };
+  h.slots[DISPLAY_COUNT] = 1;
+  h.fetch.mockResolvedValue(new Response(JSON.stringify(pageData(0)), { status: 200 }));
+
+  const viewer = { id: "usr_a", canModerate: false };
+  const tree = render(1, viewer);
+  const actions = tree.find((node) => node.type === DiscussionCommentActions);
+  if (!actions) throw new Error("Missing comment actions");
+  (actions.props.onSaved as (value: undefined, revision: string) => void)(undefined, "r2");
+
+  const form = render(1, viewer).find((node) => node.type === "form");
+  if (!form) throw new Error("Missing search form");
+  const submit = form.props.onSubmit as (event: { preventDefault: () => void }) => void;
+  submit({ preventDefault: () => undefined });
+  await vi.waitFor(() => {
+    expect(h.slots[PAGE]).toMatchObject({ items: [], nextCursor: null });
+    expect(h.fetch).toHaveBeenCalledOnce();
+  });
+  await vi.waitFor(() => expect(h.slots[LOADING]).toBe(false));
+  expect(h.slots[DISPLAY_COUNT]).toBeNull();
 });

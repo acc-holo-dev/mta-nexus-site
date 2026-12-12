@@ -31,9 +31,11 @@ import {
 
 export function ProfilePrivacyEditor({
   initial,
+  actorId,
   locale,
 }: {
   initial: EditablePrivacy | null;
+  actorId: string;
   locale: Locale;
 }) {
   const copy = profilePrivacyCopy(locale),
@@ -61,6 +63,17 @@ export function ProfilePrivacyEditor({
     setContacts(saved.showProfessionalContacts);
   }
 
+  function clearDraft() {
+    setProfile(null);
+    setActivity(true);
+    setContacts(true);
+    setNotice({ text: copy.accountChanged, error: true });
+  }
+
+  function isAccountChange(error: unknown) {
+    return error instanceof PlatformRequestError && error.code === "ACCOUNT_CHANGED";
+  }
+
   async function fetchPreferences(signal: AbortSignal) {
     const response = await platformRequest(
       "/api/account/privacy",
@@ -71,8 +84,10 @@ export function ProfilePrivacyEditor({
       profilePrivacyError,
     );
     const saved = parseEditablePrivacy(response.preferences);
-    if (!saved || (profile && (saved.id !== profile.id || saved.username !== profile.username)))
-      throw new Error(copy.unavailable);
+    if (!saved) throw new Error(copy.unavailable);
+    if (saved.id !== actorId || (profile && saved.username !== profile.username)) {
+      throw new PlatformRequestError(copy.accountChanged, "ACCOUNT_CHANGED");
+    }
     return saved;
   }
 
@@ -94,8 +109,9 @@ export function ProfilePrivacyEditor({
             : { ...saved, showActivity: activity, showProfessionalContacts: contacts },
         );
     } catch (error) {
-      if (!requestController.signal.aborted)
-        setNotice({ text: safeMessage(error, copy.unavailable), error: true });
+      if (requestController.signal.aborted) return;
+      if (isAccountChange(error)) clearDraft();
+      else setNotice({ text: safeMessage(error, copy.unavailable), error: true });
     } finally {
       guard.current = false;
       if (!requestController.signal.aborted) setPending(false);
@@ -104,7 +120,7 @@ export function ProfilePrivacyEditor({
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (guard.current || !profile) return;
+    if (guard.current || !profile || profile.id !== actorId) return;
     guard.current = true;
     setPending(true);
     setNotice(null);
@@ -124,6 +140,10 @@ export function ProfilePrivacyEditor({
         requestController.signal,
         profilePrivacyMutationError,
       );
+      const returned = parseEditablePrivacy(response.preferences);
+      if (returned && (returned.id !== actorId || returned.username !== profile.username)) {
+        throw new PlatformRequestError(copy.accountChanged, "ACCOUNT_CHANGED");
+      }
       const saved = confirmedPrivacyUpdate(response, profile, fields);
       if (!saved) throw new Error(copy.unconfirmed);
       if (!requestController.signal.aborted) {
@@ -133,11 +153,8 @@ export function ProfilePrivacyEditor({
       }
     } catch (error) {
       if (requestController.signal.aborted) return;
-      if (error instanceof PlatformRequestError && error.code === "ACCOUNT_CHANGED") {
-        setProfile(null);
-        setActivity(true);
-        setContacts(true);
-        setNotice({ text: copy.accountChanged, error: true });
+      if (isAccountChange(error)) {
+        clearDraft();
         return;
       }
       const text = safeMessage(error, copy.uncertain);
@@ -151,8 +168,8 @@ export function ProfilePrivacyEditor({
                 ? { ...current, updatedAt: saved.updatedAt }
                 : { ...saved, showActivity: activity, showProfessionalContacts: contacts },
             );
-        } catch {
-          // Keep conflict notice; local toggle choices remain selected.
+        } catch (refreshError) {
+          if (!requestController.signal.aborted && isAccountChange(refreshError)) clearDraft();
         }
       }
     } finally {

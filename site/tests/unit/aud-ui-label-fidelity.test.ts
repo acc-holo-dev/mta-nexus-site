@@ -7,6 +7,7 @@ import {
   resourceBuildStatusLabel,
   resourceStatusLabel,
 } from "../../src/features/library/resource-release-control-i18n";
+import { getDictionary } from "../../src/lib/i18n";
 import { legal } from "../../src/lib/i18n/ru/legal";
 
 const CYRILLIC = /[\u0400-\u04FF]/;
@@ -148,4 +149,18 @@ describe("AUD-48 wallet receipt status labels", () => {
       walletIntentStatusLabel("en", "succeeded"),
     );
   });
+});
+
+it("keeps the Russian notification and quarantine descriptions localized", () => {
+  const { settings, admin } = getDictionary("ru");
+  expect(settings.notificationDescription).toContain("уведомления безопасности и аккаунта");
+  expect(settings.contentUpdatesDescription).toContain("Заглушение объекта");
+  expect(admin.quarantineNotifyDownloaders).toContain("инцидент безопасности");
+  expect(
+    [
+      settings.notificationDescription,
+      settings.contentUpdatesDescription,
+      admin.quarantineNotifyDownloaders,
+    ].join(" "),
+  ).not.toMatch(/mute|snooze|security|push|watch|malware/iu);
 });

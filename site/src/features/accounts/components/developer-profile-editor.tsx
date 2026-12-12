@@ -3,7 +3,7 @@ import { Button, ErrorState, Input } from "@nexus/ui";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { Locale } from "../../../lib/i18n";
-import { platformRequest } from "../../community/user-platform-client";
+import { PlatformRequestError, platformRequest } from "../../community/user-platform-client";
 import { getUserPlatformCopy } from "../../community/user-platform-copy";
 import { linkAccentSm, linkGhostAccentSm } from "../../shell/link-shell";
 import { panelClipSpace5P5Sm } from "../../shell/panel-shell";
@@ -60,6 +60,12 @@ export function DeveloperProfileEditor({
     setGithub(value.githubUrl);
     setDiscord(value.discordTag);
   }
+  function clearDraft() {
+    setProfile(null);
+    setSpecialties("");
+    setGithub("");
+    setDiscord("");
+  }
   async function reload() {
     if (guard.current) return;
     guard.current = true;
@@ -83,10 +89,7 @@ export function DeveloperProfileEditor({
         parsed.data.id !== actorId ||
         (profile && parsed.data.id !== profile.id)
       ) {
-        setProfile(null);
-        setSpecialties("");
-        setGithub("");
-        setDiscord("");
+        clearDraft();
         throw new Error(copy.unavailable);
       }
       apply(parsed.data);
@@ -131,10 +134,7 @@ export function DeveloperProfileEditor({
         ),
       );
       if (response.success && response.data.id !== profile.id) {
-        setProfile(null);
-        setSpecialties("");
-        setGithub("");
-        setDiscord("");
+        clearDraft();
         throw new Error(copy.mutationUnavailable);
       }
       if (
@@ -148,6 +148,7 @@ export function DeveloperProfileEditor({
       apply(response.data);
       setSaved(true);
     } catch (caught) {
+      if (caught instanceof PlatformRequestError && caught.code === "ACCOUNT_CHANGED") clearDraft();
       setError(safeMessage(caught, copy.mutationUnavailable));
     } finally {
       guard.current = false;

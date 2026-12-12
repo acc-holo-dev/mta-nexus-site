@@ -307,7 +307,7 @@ export async function readBoundedMasterPayload(
 
 type MasterFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
-function compareKnownPlayerCounts(
+export function compareKnownPlayerCounts(
   left: number | null | undefined,
   right: number | null | undefined,
 ) {

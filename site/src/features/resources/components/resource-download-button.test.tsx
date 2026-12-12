@@ -9,12 +9,18 @@ import { ResourceDownloadButton } from "./resource-download-button";
 it.each(["en", "ru"] as const)("renders latest download intent in %s", (locale) => {
   const html = renderToStaticMarkup(
     <LocaleProvider locale={locale}>
-      <ResourceDownloadButton productId="product" version="1.2.3" intent="latest" />
+      <ResourceDownloadButton
+        productId="product"
+        version="1.2.3"
+        buildId="bld_latest"
+        intent="latest"
+      />
     </LocaleProvider>,
   );
   expect(html).toContain('type="button"');
   expect(html).not.toContain("aria-busy=");
   expect(html).toContain('data-download-intent="latest"');
+  expect(html).toContain('data-build-id="bld_latest"');
   expect(html).toContain("rounded-lg");
   expect(html).toContain("bg-success-solid");
   expect(html).toContain(locale === "ru" ? "Скачать последнюю" : "Download latest");

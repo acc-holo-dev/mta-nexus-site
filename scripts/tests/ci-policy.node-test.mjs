@@ -350,3 +350,28 @@ test("GHCR publish only trusts main or version tags for push and manual runs", (
     false,
   );
 });
+
+test("auth and resource trust changes require their browser journeys", () => {
+  for (const [job, paths] of [
+    [
+      "auth-browser",
+      [
+        "site/packages/db/src/repositories/sessions.ts",
+        "site/packages/db/src/repositories/auth.ts",
+        "site/packages/db/src/repositories/account-password-reset.ts",
+        "site/src/lib/services/accounts/auth-service.ts",
+      ],
+    ],
+    [
+      "resource-browser",
+      [
+        "site/packages/db/src/repositories/resource-download-authorization.ts",
+        "site/packages/db/src/repositories/server-claim-authority.ts",
+      ],
+    ],
+  ]) {
+    for (const path of paths) {
+      assert(requiredJobs(classifyChanges([path])).includes(job), path);
+    }
+  }
+});

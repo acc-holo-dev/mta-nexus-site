@@ -2,6 +2,7 @@ import {
   contentRepository,
   db,
   notificationRepository,
+  objectNotificationMutes,
   publicationNotificationDeliveries,
   publicationNotificationDeliveryRepository,
   serverRepository,
@@ -16,6 +17,7 @@ describe("server follower publication notification integration", () => {
   const suffix = `${Date.now().toString(36)}_${process.pid}`;
   const authorId = `usr_srv_author_${suffix}`;
   const enabledId = `usr_srv_notify_on_${suffix}`;
+  const mutedId = `usr_srv_notify_muted_${suffix}`;
   const disabledId = `usr_srv_notify_off_${suffix}`;
   const serverId = `srv_notify_${suffix}`;
   const contentId = `cnt_notify_${suffix}`;
@@ -41,6 +43,14 @@ describe("server follower publication notification integration", () => {
       email: `server_notify_off_${suffix}@nexus.test`,
       username: `srv_off_${suffix}`,
       displayName: "Server Follower Disabled",
+      role: "user",
+    });
+
+    await userRepository.create({
+      id: mutedId,
+      email: `server_notify_muted_${suffix}@nexus.test`,
+      username: `srv_muted_${suffix}`,
+      displayName: "Server Follower Muted",
       role: "user",
     });
 
@@ -76,6 +86,30 @@ describe("server follower publication notification integration", () => {
       targetType: "server",
       targetId: serverId,
     });
+
+    await socialRepository.follow({
+      id: `fol_muted_${suffix}`,
+      followerId: mutedId,
+      targetType: "server",
+      targetId: serverId,
+    });
+    await setNotificationPreferencesForTest(mutedId, { serverEnabled: true });
+    await db.insert(objectNotificationMutes).values([
+      {
+        id: `omi_active_${suffix}`,
+        userId: mutedId,
+        targetType: "server",
+        targetId: serverId,
+        mutedUntil: new Date(Date.now() + 3600000),
+      },
+      {
+        id: `omi_expired_${suffix}`,
+        userId: enabledId,
+        targetType: "server",
+        targetId: serverId,
+        mutedUntil: new Date(Date.now() - 3600000),
+      },
+    ]);
 
     await setNotificationPreferencesForTest(disabledId, {
       serverEnabled: false,
@@ -123,6 +157,7 @@ describe("server follower publication notification integration", () => {
         "Notification Integration Server: Integration update / Notification Integration Server: Integration update",
       link: `/articles/server-update-${suffix}`,
     });
+    expect(await notificationRepository.listByUser(mutedId, 10)).toHaveLength(0);
     expect(disabledNotifications).toHaveLength(0);
     expect(authorNotifications).toHaveLength(0);
 

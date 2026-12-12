@@ -59,7 +59,7 @@ export async function GET(
       ? undefined
       : request.cookies.get(SESSION_COOKIE_NAME)?.value;
     const actor = await authService.getSession(token);
-    if (!actor || !can(actor, "admin.moderation")) {
+    if (!token || !actor || !can(actor, "admin.moderation")) {
       return json(
         context,
         {
@@ -117,6 +117,7 @@ export async function GET(
       request.signal.throwIfAborted();
       await productService.authorizeReviewDownload({
         actorId: actor.id,
+        currentToken: token,
         auditId: generateId("aud"),
         expected: build,
       });
@@ -174,6 +175,10 @@ export async function GET(
         },
         404,
       );
+    }
+
+    if (error instanceof AppError && error.statusCode === 401) {
+      return json(context, { error: copy.moderatorRequired, code: error.code }, 401);
     }
 
     if (error instanceof AppError) {
