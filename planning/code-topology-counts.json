@@ -18,7 +18,7 @@
       "files": 209
     },
     "community": {
-      "bytes": 647269,
+      "bytes": 647461,
       "files": 155
     },
     "discovery": {
@@ -96,7 +96,7 @@
     "validation": 19
   },
   "scope": "Git-tracked blobs under site/ at source_sha (git ls-tree). Ignores untracked/ignored host files so CI and dirty worktrees match.",
-  "source_sha": "17f86b219b702649e8e13623d02e419dde9f9dac",
+  "source_sha": "3bc376f5e0790be621fae42f109486d8abbf5ce0",
   "tests": {
     "site_tests_files": 1813
   }
