@@ -47,7 +47,7 @@ function descendants(node: ReactNode): Element[] {
 }
 function render(locale: "en" | "ru") {
   harness.cursor = 0;
-  return descendants(ProfilePrivacyEditor({ initial, locale }));
+  return descendants(ProfilePrivacyEditor({ initial, actorId: initial.id, locale }));
 }
 beforeEach(() => {
   harness.slots = [];
@@ -71,3 +71,27 @@ it.each(["en", "ru"] as const)(
     expect(render(locale).find((node) => node.type === "fieldset")?.props.disabled).toBe(true);
   },
 );
+
+it("clears the stale privacy draft and resists reloads that still identify another actor", async () => {
+  const reload = async () => {
+    const button = render("en").find(
+      (node) => node.props["aria-describedby"] === "privacy-reload-description",
+    );
+    if (!button) throw new Error("Missing reload button");
+    (button.props.onClick as () => void)();
+    await vi.waitFor(() => expect(harness.slots[3]).toBe(false));
+  };
+  const differentActor = { ...initial, id: "usr_b", username: "bob" };
+  harness.request.mockResolvedValueOnce({ preferences: differentActor });
+  await reload();
+  expect(harness.slots.slice(0, 3)).toEqual([null, true, true]);
+  expect(render("en").some((node) => String(node.props.href).includes("alice"))).toBe(false);
+
+  harness.request.mockResolvedValueOnce({ preferences: differentActor });
+  await reload();
+  expect(harness.slots[0]).toBeNull();
+
+  harness.request.mockResolvedValueOnce({ preferences: initial });
+  await reload();
+  expect(harness.slots[0]).toEqual(initial);
+});

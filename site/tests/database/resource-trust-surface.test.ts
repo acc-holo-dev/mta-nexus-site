@@ -35,6 +35,8 @@ describe("resource trust surface behavior", () => {
       });
 
       expect(html).toContain(copy.title);
+      expect(html).toContain(getDictionary(locale).product.buildPublished);
+      if (locale === "ru") expect(html).not.toContain(">published<");
       expect(html).toContain(copy.cleanScanRecorded);
       expect(html).toContain("clamav");
       expect(html).toContain(hash);

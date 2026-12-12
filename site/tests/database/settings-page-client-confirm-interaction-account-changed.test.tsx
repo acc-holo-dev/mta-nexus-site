@@ -95,6 +95,8 @@ it("keeps the actor from the confirmed session list if the account changes durin
   confirm(true);
   await pending;
   await vi.waitFor(() => expect(harness.fetch).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(harness.slots[1]).toBeNull());
+  expect(harness.slots[10]).toBeNull();
   expect(harness.fetch).toHaveBeenCalledWith(
     "/api/auth/sessions",
     expect.objectContaining({

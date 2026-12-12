@@ -53,7 +53,7 @@ export async function SettingsPrivacyScreen() {
         <h1 className={type2xlBoldPrimary}>{copy.title}</h1>
         <p className={typeSmMuted}>{copy.description}</p>
       </header>
-      <ProfilePrivacyEditor key={actor.id} initial={initial} locale={locale} />
+      <ProfilePrivacyEditor key={actor.id} actorId={actor.id} initial={initial} locale={locale} />
       {["developer", "admin"].includes(actor.role) && (
         <Link href="/settings/developer" className={linkAccentSm}>
           {copy.professional}

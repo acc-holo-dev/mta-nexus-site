@@ -47,8 +47,8 @@ vi.mock("../../src/lib/services/resources/resource-release-control-service", () 
   libraryReleaseService: { page: state.updates, detail: state.versions },
 }));
 vi.mock("../../src/features/resources/download", () => ({
-  ResourceDownloadButton: ({ buildId }: { buildId?: string }) => (
-    <button type="button" data-download={buildId}>
+  ResourceDownloadButton: ({ buildId, intent }: { buildId?: string; intent?: string }) => (
+    <button type="button" data-download={buildId} data-download-intent={intent}>
       Download
     </button>
   ),
@@ -375,4 +375,14 @@ it("masks unavailable resource metadata even if an upstream DTO includes it", as
     expect(html).not.toContain("PRIVATE-DRAFT-TITLE");
     expect(html).not.toContain("data-download");
   }
+});
+
+it("passes the exact current build and latest intent from the library selection", async () => {
+  const fixture = await state.versions();
+  state.versions.mockResolvedValueOnce({
+    ...fixture,
+    selection: { revision: 3, mode: "latest" },
+  });
+  const html = renderToStaticMarkup(await Versions(input));
+  expect(html).toContain('data-download="bld_latest" data-download-intent="latest"');
 });

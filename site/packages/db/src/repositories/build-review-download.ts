@@ -2,11 +2,17 @@ import { AppError, type Build, NotFoundError } from "@nexus/domain";
 import { eq } from "drizzle-orm";
 import { db } from "../client";
 import { auditEvents, builds, products } from "../schema";
+import { lockInitiatingSession } from "./initiating-session";
 import { assertBuildModerationAuthority } from "./product-mutation-authority";
 
 export class BuildReviewDownloadRepository {
   /** Revalidate the live grant and exact artifact after storage has opened it. */
-  async authorize(input: { actorId: string; auditId: string; expected: Build }) {
+  async authorize(input: {
+    actorId: string;
+    currentToken: string;
+    auditId: string;
+    expected: Build;
+  }) {
     return db.transaction(async (tx) => {
       const [product] = await tx
         .select({ id: products.id })
@@ -16,6 +22,7 @@ export class BuildReviewDownloadRepository {
         .for("share");
       if (!product) throw new NotFoundError("Build", input.expected.id);
       const actor = await assertBuildModerationAuthority(tx, input.actorId);
+      await lockInitiatingSession(tx, input.actorId, input.currentToken);
       const [build] = await tx
         .select()
         .from(builds)
@@ -27,7 +34,7 @@ export class BuildReviewDownloadRepository {
       if (
         build.productId !== product.id ||
         build.status !== expected.status ||
-        (build.status !== "pending_review" && build.status !== "quarantined") ||
+        build.status !== "pending_review" ||
         build.scanStatus !== "clean" ||
         !build.scanner?.trim() ||
         !build.scannedAt ||

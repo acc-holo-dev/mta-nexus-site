@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  compareKnownPlayerCounts,
   mtaMasterDirectoryService,
   requestMtaMasterDirectoryFromEndpoints,
 } from "./mta-master-directory-service";
@@ -150,4 +151,13 @@ describe("MTA directory outage cache", () => {
       vi.useRealTimers();
     }
   });
+});
+
+it("sorts reported zero above an unknown player count", () => {
+  const listings = [{}, { players: 0 }, { players: 12 }];
+  expect(listings.sort((a, b) => compareKnownPlayerCounts(a.players, b.players))).toEqual([
+    { players: 12 },
+    { players: 0 },
+    {},
+  ]);
 });

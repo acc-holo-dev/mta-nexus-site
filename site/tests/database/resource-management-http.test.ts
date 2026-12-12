@@ -69,7 +69,7 @@ function request(path: string, body?: unknown, headers: Record<string, string> =
   return new NextRequest(
     `https://nexus.test${path}`,
     body === undefined
-      ? {}
+      ? { headers: { cookie: "nexus_session=review_session", ...headers } }
       : {
           method: "POST",
           body: JSON.stringify(body),
@@ -365,6 +365,7 @@ it("runs the final reviewer gate after opening storage and destroys bytes on a r
   expect(fixture.stream.destroyed).toBe(true);
   expect(state.authorize).toHaveBeenCalledWith({
     actorId: "usr_mod",
+    currentToken: "review_session",
     auditId: expect.stringMatching(/^aud_/),
     expected: fixture.build,
   });
@@ -386,4 +387,13 @@ it("delivers matching reviewer bytes only after final authorization succeeds", a
   expect(await response.text()).toBe("data");
   expect(state.authorize).toHaveBeenCalledOnce();
   expect(response.headers.get("cache-control")).toBe("private, no-store");
+});
+
+it("discards opened bytes when the initiating reviewer session is no longer valid", async () => {
+  const fixture = reviewFixture();
+  state.authorize.mockRejectedValue(new AppError("Authentication required", 401, "UNAUTHORIZED"));
+  const response = await reviewer(request("/api/admin/builds/bld_a/download"), fixture.context);
+  expect(response.status).toBe(401);
+  expect(fixture.stream.destroyed).toBe(true);
+  expect(response.headers.get("content-disposition")).toBeNull();
 });

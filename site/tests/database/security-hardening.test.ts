@@ -1,4 +1,5 @@
 import {
+  auditEvents,
   buildRepository,
   contentRepository,
   db,
@@ -15,11 +16,13 @@ import {
   verificationRepository,
 } from "@nexus/db";
 import type { Product, User } from "@nexus/domain";
+import { eq } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { GET as downloadAdminBuild } from "../../src/app/api/admin/builds/[buildId]/download/route";
 import { GET as downloadProduct } from "../../src/app/api/products/[id]/download/route";
 import { commerceService } from "../../src/lib/services/commerce/commerce-service";
+import { productService } from "../../src/lib/services/commerce/product-service";
 
 describe("Nexus 1.3 Security & Trust Hardening", () => {
   const ts = Date.now().toString(36);
@@ -366,6 +369,50 @@ describe("Nexus 1.3 Security & Trust Hardening", () => {
       adminContext,
     );
     expect(adminCrossSite.status).toBe(403);
+  });
+
+  it("requires a live initiating session when authorizing reviewer evidence", async () => {
+    const currentToken = `tok_sec_review_${ts}`;
+    await sessionRepository.create({
+      id: `ses_sec_review_${ts}`,
+      userId: admin.id,
+      token: currentToken,
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+    const expected = await buildRepository.create({
+      id: `bld_sec_download_review_${ts}`,
+      productId: product.id,
+      version: "2.0.0",
+      status: "pending_review",
+      storageKey: `builds/${product.id}/v2.0.0.zip`,
+      sha256Hash: "e".repeat(64),
+      fileSizeBytes: 1024,
+      fileName: "review.zip",
+      mimeType: "application/zip",
+      scanStatus: "clean",
+      scanner: "test-scanner",
+      scannedAt: new Date(),
+      isSigned: false,
+    });
+    const command = { actorId: admin.id, currentToken, expected, auditId: `aud_sec_review_${ts}` };
+    try {
+      await productService.authorizeReviewDownload(command);
+    } finally {
+      await sessionRepository.delete(currentToken);
+    }
+    await expect(
+      productService.authorizeReviewDownload({
+        ...command,
+        auditId: `aud_sec_review_revoked_${ts}`,
+      }),
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    const audits = await db
+      .select({ id: auditEvents.id, action: auditEvents.action })
+      .from(auditEvents)
+      .where(eq(auditEvents.targetId, expected.id));
+    expect(audits).toEqual([
+      { id: command.auditId, action: "build.review_artifact_download_started" },
+    ]);
   });
 
   it("Server management: live availability is sourced from the official directory", async () => {

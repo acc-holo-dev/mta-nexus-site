@@ -4,6 +4,7 @@ import {
   db,
   entitlementRepository,
   productRepository,
+  resourceDeliveryReceipts,
   sessionRepository,
   userRepository,
 } from "@nexus/db";
@@ -26,11 +27,11 @@ describe("resource download HTTP integration", () => {
   const noBuildProductId = `prd_download_nobuild_${suffix}`;
   let storageKey: string | null = null;
 
-  function request(productId: string, token: string) {
+  function request(productId: string, token: string, headers: Record<string, string> = {}) {
     return {
       request: new NextRequest(`http://nexus.test/api/products/${productId}/download`, {
         method: "GET",
-        headers: { cookie: `nexus_session=${token}` },
+        headers: { cookie: `nexus_session=${token}`, ...headers },
       }),
       context: { params: Promise.resolve({ id: productId }) },
     };
@@ -146,6 +147,20 @@ describe("resource download HTTP integration", () => {
       scannedAt: new Date(),
       isSigned: false,
     });
+
+    const externalNavigation = request(publishedProductId, sessionToken, {
+      "sec-fetch-site": "cross-site",
+      "sec-fetch-mode": "navigate",
+      "sec-fetch-dest": "document",
+    });
+    const guarded = await downloadResource(externalNavigation.request, externalNavigation.context);
+    expect(guarded.status).toBe(401);
+    expect(
+      await db
+        .select()
+        .from(resourceDeliveryReceipts)
+        .where(eq(resourceDeliveryReceipts.resourceId, publishedProductId)),
+    ).toHaveLength(0);
 
     const successInput = request(publishedProductId, sessionToken);
     const success = await downloadResource(successInput.request, successInput.context);

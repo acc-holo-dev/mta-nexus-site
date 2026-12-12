@@ -26,6 +26,7 @@ beforeEach(() => {
   listServers.mockReset().mockResolvedValue([
     {
       id: "s1",
+      ownerId: "owner-private-field",
       slug: "nexus",
       name: "Nexus",
       ipAddress: "203.0.113.7",
@@ -61,6 +62,7 @@ describe("editorial server API", () => {
       liveObservation: { players: 12 },
     });
     expect(fresh.servers[0].liveStatus).toBe("online");
+    expect(fresh.servers[0]).not.toHaveProperty("ownerId");
     expect(unavailable.servers[0]).toMatchObject({ liveStatus: "unknown", liveObservation: null });
     expect(unavailable).toMatchObject({
       directoryAvailable: false,

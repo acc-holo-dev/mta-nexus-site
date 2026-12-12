@@ -28,6 +28,7 @@ vi.mock("../../src/features/community/user-platform-client", async (original) =>
 }));
 
 import { DeveloperProfileEditor } from "../../src/features/accounts/profile";
+import { PlatformRequestError } from "../../src/features/community/user-platform-client";
 
 type Element = ReactElement<Record<string, unknown>>;
 function descendants(node: ReactNode): Element[] {
@@ -39,8 +40,8 @@ function descendants(node: ReactNode): Element[] {
 const original = {
   id: "user_a",
   specialties: ["Lua"],
-  githubUrl: "",
-  discordTag: "",
+  githubUrl: "https://github.com/account-fixture",
+  discordTag: "account-fixture",
   verifiedDeveloper: false,
   updatedAt: "2026-10-10T00:00:00.000Z",
 };
@@ -65,3 +66,40 @@ it("binds the save to the actor whose profile was edited", async () => {
     expectedUpdatedAt: original.updatedAt,
   });
 });
+
+it.each(["conflict", "mismatched response"])(
+  "clears developer draft and contacts after an account %s",
+  async (kind) => {
+    const otherActor = { ...original, id: "user_b" };
+    if (kind === "conflict") {
+      harness.request.mockRejectedValueOnce(
+        new PlatformRequestError("account changed", "ACCOUNT_CHANGED"),
+      );
+    } else harness.request.mockResolvedValueOnce(otherActor);
+    const form = render().find((node) => node.type === "form");
+    if (!form) throw new Error("Missing form");
+    await (form.props.onSubmit as (event: unknown) => Promise<void>)({ preventDefault() {} });
+    expect(harness.slots.slice(0, 4)).toEqual([null, "", "", ""]);
+
+    const reload = async () => {
+      const button = render().find(
+        (node) => node.props.type === "button" && typeof node.props.onClick === "function",
+      );
+      if (!button) throw new Error("Missing reload button");
+      (button.props.onClick as () => void)();
+      await vi.waitFor(() => expect(harness.slots[4]).toBe(false));
+    };
+    harness.request.mockResolvedValueOnce(otherActor);
+    await reload();
+    expect(harness.slots.slice(0, 4)).toEqual([null, "", "", ""]);
+
+    harness.request.mockResolvedValueOnce(original);
+    await reload();
+    expect(harness.slots.slice(0, 4)).toEqual([
+      original,
+      "Lua",
+      original.githubUrl,
+      original.discordTag,
+    ]);
+  },
+);
