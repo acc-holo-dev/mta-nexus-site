@@ -1525,11 +1525,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. resource-download-http.integration.test.ts подтверждает отсутствие квитанции при внешней навигации и успешную выдачу обычному запросу. security-hardening.test.ts подтверждает отказ для карантина и единственную запись аудита для действующей сессии. resource-management-review.test.ts проверяет блокировку сессии перед аудитом, resource-management-http.test.ts — закрытие уже открытого потока при отказе."
         },
         {
           "id": "AUD-07",
@@ -1613,11 +1613,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. ci-policy.node-test.mjs проверяет каждый из четырёх путей сессии, авторизации и сброса пароля по отдельности. Для каждого обязателен auth-browser."
         },
         {
           "id": "AUD-09",
@@ -1843,11 +1843,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. home-personal-changes-query.test.ts проверяет три непрочитанных события в одной ленте. Истечение лицензии, подписчик и реакция сохраняют свои подписи и отдельные причины."
         },
         {
           "id": "AUD-14",
@@ -1893,11 +1893,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. resource-release-control-pages.test.tsx проверяет intent latest и идентификатор актуальной сборки в библиотеке. resource-download-button.test.tsx проверяет подпись и атрибуты на RU/EN, resource-download-client-version-pin.test.ts — передачу buildId в запросе."
         },
         {
           "id": "AUD-15",
@@ -2019,11 +2019,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. aud-ui-label-fidelity.test.ts проверяет три русские строки про уведомления, заглушение публикации и карантин. Английские фрагменты отсутствуют."
         },
         {
           "id": "AUD-18",
@@ -2058,11 +2058,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. resource-trust-surface.test.ts рендерит карточку опубликованной сборки и проверяет русское значение статуса вместо сырого published."
         },
         {
           "id": "AUD-19",
@@ -2452,11 +2452,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["independent_of_launch_blocker"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. ci-policy.node-test.mjs проверяет каждый из путей resource-download-authorization.ts и server-claim-authority.ts по отдельности. Для обоих обязателен resource-browser."
         },
         {
           "id": "AUD-28",
@@ -2559,11 +2559,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. server-follow-publication.integration.test.ts проверяет доставку по реальной развёрнутой схеме PostgreSQL: активный mute при включённой категории исключает подписчика из рассылки, истёкший mute разрешает доставку, выключенная категория по-прежнему исключает подписчика."
         },
         {
           "id": "AUD-30",
@@ -2657,11 +2657,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. mta-master-directory-service-endpoints.test.ts проверяет порядок сортировки: положительное число, известный ноль, затем неизвестное число игроков. Сортировка каталога использует этот компаратор."
         },
         {
           "id": "AUD-32",
@@ -2705,11 +2705,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. server-editorial-api.test.ts проверяет анонимный GET с записью, у которой есть ownerId на входе. В JSON ответа поле отсутствует."
         },
         {
           "id": "AUD-33",
@@ -2988,11 +2988,11 @@
             "Не включать коммерческий контур, не проводить реальные платежи и не деплоить production.",
             "Не менять frozen import-baseline и не переписывать карточки DOC, OPS, FLOW, UX и GROW."
           ],
-          "execution_state": "not_started",
+          "execution_state": "done",
           "decision_refs": ["NX-011"],
           "release_conditions": ["fix_confirmed_defect_before_next_beta_candidate"],
-          "execution_updated_on": "2026-11-27",
-          "execution_notes": "Зафиксировано аудитом кода на e3e5da911593ee9229c9e15b8879661bc6d1b94b. Исполнение не начиналось."
+          "execution_updated_on": "2026-12-12",
+          "execution_notes": "Приёмка проверена на 17f86b219b70. settings-page-client-confirm-interaction-account-changed.test.tsx проверяет очистку сессий и email. profile-privacy-account-change-interaction.test.tsx и developer-profile-actor-interaction.test.tsx проверяют очистку черновиков и контактов и восстановление только после ответа для ожидаемого аккаунта."
         },
         {
           "id": "AUD-38",
